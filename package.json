@@ -1,0 +1,11 @@
+{
+  "name": "vhonta-landing",
+  "private": true,
+  "scripts": {
+    "build": "make hugo-build",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

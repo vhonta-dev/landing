@@ -2,3 +2,5 @@ target/
 dist/
 public/
 /.hugo_build.lock
+node_modules/
+.wrangler/
