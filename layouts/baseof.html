@@ -23,7 +23,10 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header shell">
-    <a class="wordmark" href="{{ site.Home.RelPermalink }}">Vitalii Honta</a>
+    <a class="wordmark" href="{{ site.Home.RelPermalink }}">
+      <img src="{{ "favicon.png" | relURL }}" alt="" width="32" height="32">
+      Vitalii Honta
+    </a>
     <nav aria-label="Main navigation">
       <a href="{{ site.Home.RelPermalink }}#projects">Projects</a>
       <a href="{{ "posts/" | relURL }}">Writing</a>
