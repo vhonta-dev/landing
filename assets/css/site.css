@@ -32,7 +32,8 @@ h3 { font-size: 1.14rem; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; }
 .site-header a { text-decoration: none; }
 .site-header a:hover { text-decoration: underline; }
-.wordmark { font-weight: 700; color: var(--ink); }
+.wordmark { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--ink); }
+.wordmark img { flex: none; border-radius: .35rem; }
 .site-footer { justify-content: flex-start; gap: 1.4rem; border-top: 1px solid var(--line); margin-top: 4rem; font-size: .9rem; }
 
 .intro {
