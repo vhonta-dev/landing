@@ -12,7 +12,7 @@ Cloudflare Workers serves the static assets in `dist/` at `https://vhonta.dev/`.
 
 For Workers Builds, connect the GitHub repository and set `HUGO_VERSION` to the version in `.hugo-version` (`0.170.0`). Leave the build command empty and use `npm run deploy` as the deploy command. The Node version and Wrangler dependency are pinned in the repository.
 
-To deploy manually, install the pinned Hugo and Node versions, then run `npm ci` and `npm run deploy`.
+Pushes to `main` deploy to production through Workers Builds. Other branches use Worker Previews. To deploy manually, install the pinned Hugo and Node versions, then run `npm ci` and `npm run deploy`.
 
 `static/_redirects` supplies HTTP 301 redirects on platforms that support that format. On other hosts, configure equivalent rules for `/about/` and `/about/about/`. Hugo also emits HTML fallback redirects for both paths.
 
