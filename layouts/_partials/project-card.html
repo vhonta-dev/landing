@@ -1,14 +1,45 @@
 {{- $project := .project -}}
 {{- $showStatus := .showStatus | default false -}}
 {{- $featured := .featured | default false -}}
+{{- $svgPlateMap := dict
+  "infra" "images/plates/infra-schematic.svg"
+  "zio-temporal" "images/plates/zio-temporal-schematic.svg"
+  "scala-ql" "images/plates/scala-ql-schematic.svg"
+  "trembita" "images/plates/trembita-schematic.svg"
+-}}
+{{- $svgPlateSrc := index $svgPlateMap $project.id -}}
+{{- $uchivaShot := resources.Get "images/uchiva/uchiva-apple-devices.png" -}}
 <article class="project-card{{ if $featured }} project-card--featured{{ end }}{{ if eq $project.status "archived" }} project-card--archived{{ end }}">
-  <div class="project-card__meta">
-    <span class="tag">{{ $project.category }}</span>
+  {{- if and (eq $project.id "uchiva") $uchivaShot }}
+    <div class="project-card__media">
+      <img
+        src="{{ $uchivaShot.RelPermalink }}"
+        alt="Uchiva scoreboard on iPhone and Apple Watch"
+        width="{{ $uchivaShot.Width }}"
+        height="{{ $uchivaShot.Height }}"
+        loading="lazy"
+      >
+    </div>
+  {{- else if $svgPlateSrc }}
+    <div class="project-card__schematic">
+      <img
+        src="{{ $svgPlateSrc | relURL }}"
+        alt="{{ $project.name }} diagram"
+        width="280"
+        height="92"
+        loading="lazy"
+      >
+    </div>
+  {{- end }}
+  <p class="project-meta-line">
     {{- if or $showStatus (eq $project.status "archived") (eq $project.status "experimental") -}}
-      <span class="status status--{{ $project.status }}">{{ $project.status | title }}</span>
+      <span class="meta-status meta-status--{{ $project.status }}">{{ $project.status | title }}</span>
+      <span>·</span>
     {{- end -}}
-    <span class="attribution">{{ $project.attribution }}</span>
-  </div>
+    <span>{{ $project.category }}</span>
+    <span>·</span>
+    <span>{{ $project.attribution }}</span>
+  </p>
   <h3>
     {{- if $project.detailPath -}}
       <a href="{{ strings.TrimPrefix "/" $project.detailPath | relURL }}">{{ $project.name }}</a>
@@ -26,7 +57,7 @@
       <li><a{{ if $featured }} class="button button--primary"{{ end }} href="{{ $project.websiteUrl }}" rel="noopener">{{ $project.websiteLabel | default "Website" }}</a></li>
     {{- end -}}
     {{- if $project.repoUrl -}}
-      <li><a{{ if $featured }} class="button"{{ end }} href="{{ $project.repoUrl }}" rel="noopener">GitHub</a></li>
+      <li><a href="{{ $project.repoUrl }}" rel="noopener">GitHub</a></li>
     {{- end -}}
     {{- if $project.detailPath -}}
       <li><a href="{{ strings.TrimPrefix "/" $project.detailPath | relURL }}">Project notes</a></li>

@@ -1,6 +1,6 @@
 ---
-title: "Let’s build something together."
+title: "Get in touch"
 seoTitle: "Contact — vhonta.dev"
-description: "Have an idea, share our curiosity, or simply want to collaborate? Reach out to vhonta.dev."
+description: "Email vhonta.dev directly or check our open-source repositories on GitHub."
 layout: "contact"
 ---

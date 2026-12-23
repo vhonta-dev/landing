@@ -1,9 +1,7 @@
 ---
 title: "Trembita"
-description: "An archived functional data-pipelining library for Scala built with Cats during Vitalii Honta’s early engineering career."
+description: "Archived Scala data-pipelining library built with Cats early in Vitalii Honta’s career."
 projectId: "trembita"
 ---
 
-Trembita was created with IT KPI during Vitalii Honta’s junior and mid-level engineering years to experiment with purely functional, composable data pipelines in Scala using Cats.
-
-Although archived, it remains a meaningful early-career milestone — presented at ScalaUA 2018 and introduced in an early technical article on Medium.
+Built together with IT KPI early in Vitalii’s career and now archived. The repository, ScalaUA 2018 talk, and introductory Medium post are still available below.

@@ -1,9 +1,7 @@
 ---
 title: "ScalaQL"
-description: "A type-safe Scala query DSL for data manipulation and reporting across collections, CSV, JSON, and Excel."
+description: "Type-safe Scala query DSL for working with collections, CSV, JSON, and Excel files."
 projectId: "scala-ql"
 ---
 
-ScalaQL explores declarative, type-safe querying over Scala collections and structured data files such as CSV, JSON, and Excel for data manipulation and reporting workflows.
-
-The library is archived and preserved as part of Vitalii Honta’s open-source engineering history.
+The repository is archived and no longer maintained. The documentation site stays up as part of Vitalii’s earlier Scala work.

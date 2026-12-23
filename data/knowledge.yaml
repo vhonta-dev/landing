@@ -7,7 +7,7 @@ articles:
     date: "2023-10-02"
     displayDate: Oct 2023
     pageRef: posts/workflows-activities
-    description: Explore the essential components of Temporal — Workflows and Activities — using ZIO Temporal.
+    description: Writing Temporal Workflows and Activities in Scala with ZIO Temporal.
     featured: true
     personIds:
       - vitalii
@@ -19,7 +19,7 @@ articles:
     date: "2023-09-05"
     displayDate: Sep 2023
     pageRef: posts/zio-temporal-intro
-    description: Meet Temporal, a distributed workflow management system for building resilient applications in Scala with ZIO.
+    description: Introduction to Temporal and building durable workflows in Scala with ZIO.
     featured: true
     personIds:
       - vitalii
@@ -31,7 +31,7 @@ articles:
     date: "2023-06-29"
     displayDate: Jun 2023
     pageRef: posts/my-first-blog-post
-    description: Introduction to Vitalii’s personal technical blog covering functional programming, data engineering, and distributed systems.
+    description: First post on Vitalii’s technical blog covering functional programming, data engineering, and distributed systems.
     featured: false
     personIds:
       - vitalii
@@ -43,7 +43,7 @@ articles:
     displayDate: Historical · Medium
     externalUrl: https://medium.com/@honta/trembita-series-0-cats-in-practice-59213601ce6b
     source: Medium
-    description: Early technical article introducing Trembita and practical functional programming with Cats.
+    description: Early Medium post introducing Trembita and functional data pipelines with Cats.
     featured: false
     personIds:
       - vitalii

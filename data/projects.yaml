@@ -1,14 +1,13 @@
 # Shared project catalog for vhonta.dev.
 # Consumed by the homepage, /projects/, project detail pages, and contributor profiles.
 # Status values: active, experimental, archived
-# Category values: Product, Open source, Experiment
+# Category values: Product, Infrastructure, Open source, Experiment
 - id: uchiva
   slug: uchiva
   name: Uchiva
-  shortDescription: A table tennis scoring app designed to make it easier to track matches.
+  shortDescription: Open-source table tennis scoring, match history, and competition tracking across iPhone, Apple Watch, Android, Wear OS, and web.
   description: >-
-    An independent table tennis scoring application built under vhonta.dev to make
-    tracking matches clear and effortless.
+    Open-source table tennis scoring, match history, and competition tracking across iPhone, Apple Watch, Android, Wear OS, and web.
   category: Product
   status: active
   featured: true
@@ -21,18 +20,31 @@
   websiteLabel: Visit Uchiva
   repoUrl: https://github.com/vhonta-dev/uchiva
 
+- id: infra
+  slug: infra
+  name: Shared Infrastructure
+  shortDescription: Open-source Terraform and GitOps setup (K3s, Argo CD, Cloud SQL) running vhonta.dev projects on Google Cloud.
+  description: >-
+    Google Cloud setup in Warsaw (europe-central2) running vhonta.dev apps on K3s with Argo CD and Cloud SQL PostgreSQL. Only our own projects run on the cluster; the Terraform config, runbooks, and OpenSpec docs are open source on GitHub.
+  category: Infrastructure
+  status: active
+  featured: true
+  order: 2
+  attribution: vhonta.dev
+  personIds:
+    - vitalii
+  repoUrl: https://github.com/vhonta-dev/infra
+
 - id: zio-temporal
   slug: zio-temporal
   name: ZIO Temporal
-  shortDescription: A Scala and ZIO integration for defining and running Temporal workflows with compile-time safety.
+  shortDescription: Scala and ZIO SDK for writing Temporal workflows and activities with compile-time type safety.
   description: >-
-    An open-source Scala SDK wrapping Temporal with ZIO, bringing type-safe workflow
-    and activity definitions, ergonomic serialization, and seamless ZIO interop.
-    No longer actively maintained; preserved as part of the engineering archive.
+    Open-source Scala SDK wrapping Temporal with ZIO for typed workflow and activity definitions, serialization, and ZIO interop. No longer actively maintained.
   category: Open source
   status: archived
   featured: false
-  order: 2
+  order: 3
   attribution: Vitalii Honta
   personIds:
     - vitalii
@@ -44,15 +56,13 @@
 - id: scala-ql
   slug: scala-ql
   name: ScalaQL
-  shortDescription: A type-safe Scala query DSL for data manipulation and reporting across collections, CSV, JSON, and Excel.
+  shortDescription: Type-safe Scala query DSL for working with collections, CSV, JSON, and Excel files.
   description: >-
-    A functional, type-safe Scala DSL for querying in-memory collections and
-    structured files such as CSV, JSON, and Excel. Preserved as an archived
-    open-source project.
+    Type-safe Scala DSL for querying in-memory collections and structured files like CSV, JSON, and Excel. Archived open-source library.
   category: Open source
   status: archived
   featured: false
-  order: 3
+  order: 4
   attribution: Vitalii Honta
   personIds:
     - vitalii
@@ -64,15 +74,13 @@
 - id: trembita
   slug: trembita
   name: Trembita
-  shortDescription: A functional data-pipelining library for Scala built with Cats during Vitalii’s early engineering career.
+  shortDescription: Functional data-pipelining library for Scala built with Cats early in Vitalii’s career.
   description: >-
-    An archived functional data-pipelining library created with IT KPI to explore
-    composable, purely functional data transformations in Scala. Presented at
-    ScalaUA 2018 and documented in an early technical series on Medium.
+    Archived Scala data-pipelining library created with IT KPI using Cats. Presented at ScalaUA 2018 and covered in an early Medium series.
   category: Open source
   status: archived
   featured: false
-  order: 4
+  order: 5
   attribution: Vitalii Honta / IT KPI
   personIds:
     - vitalii

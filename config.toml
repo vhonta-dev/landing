@@ -5,8 +5,8 @@ enableRobotsTXT = false
 
 [params]
 brandDescriptor = 'Independent Software Lab'
-tagline = 'Curiosity turned into software.'
-description = 'An independent software lab where curious minds come together to explore ideas, build useful products, and experiment with technology.'
+tagline = 'Curiosity turned into software'
+description = 'Independent software lab building Uchiva and maintaining open-source cloud infrastructure.'
 email = 'vitalii.honta@gmail.com'
 orgGithub = 'https://github.com/vhonta-dev'
 github = 'https://github.com/vitaliihonta'
