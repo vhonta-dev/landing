@@ -1,0 +1,76 @@
+# Approved contributor profiles for vhonta.dev.
+# Add new contributors only with their consent and approved public details.
+- id: vitalii
+  name: Vitalii Honta
+  labRole: Founder
+  role: Staff Software Engineer
+  location: Prague, Czechia
+  shortBio: Staff Software Engineer in Prague working on distributed systems, backend platforms, and data infrastructure.
+  bio: >-
+    I build distributed systems, backend platforms, and data infrastructure,
+    with a focus on durable workflow orchestration, architecture, and technical leadership.
+  portrait: images/vitalii-honta.jpg
+  profilePath: /vitalii/
+  cvPath: /cv/
+  email: vitalii.honta@gmail.com
+  github: https://github.com/vitaliihonta
+  linkedin: https://www.linkedin.com/in/vitalii-honta-a70236129/
+  experience:
+    - company: Backstory (formerly People.ai)
+      role: Senior → Staff Software Engineer
+      period: 2022–present
+      logo: images/companies/backstory.png
+      logoAlt: ""
+      summary: >-
+        Led the design and evolution of enterprise CRM integration infrastructure,
+        combining durable workflow orchestration, large-scale data processing,
+        and a shared data deletion platform.
+    - company: EVO
+      role: Senior Software Engineer → Technical Lead
+      period: 2020–2022
+      logo: images/companies/evo.png
+      logoAlt: ""
+      summary: >-
+        Led development of payment processing and banking integrations now known
+        as RozetkaPay, serving Rozetka and Prom.ua.
+    - company: Andersen Lab
+      role: Software Engineer → Senior Software Engineer
+      period: 2018–2020
+      logo: images/companies/andersen.png
+      logoAlt: ""
+      summary: Built real-time transaction services for a small-business banking platform.
+    - company: DataRoot Labs
+      role: Software Engineer
+      period: 2016–2018
+      logo: images/companies/dataroot.png
+      logoAlt: ""
+      summary: >-
+        Developed real-time IoT, distributed data pipelines, and analytics
+        infrastructure for vehicle tracking, geofencing, and aviation telemetry.
+
+- id: zoriana
+  name: Zoriana Yuzvin
+  initials: ZY
+  labRole: Member
+  role: Global PR & Communications Manager at SET University
+  portrait: images/zoriana-yuzvin.jpg
+  bio: >-
+    Communications specialist with experience at UN Women, UNICEF, and Forbes,
+    passionate about clear structure and compelling narratives. Currently Global
+    PR & Communications Manager at [SET University](https://www.linkedin.com/school/80983044/),
+    she also explores day-to-day AI workflows and builds practical optimizations.
+  github: https://github.com/ZorianaY
+  linkedin: https://www.linkedin.com/in/zoriana-yuzvin/
+
+- id: illia
+  name: Illia Honta
+  initials: IH
+  labRole: Member
+  role: Software Engineering Student · WUNU (TNEU)
+  portrait: images/illia-honta.jpg
+  bio: >-
+    Student at West Ukrainian National University (WUNU / TNEU), learning
+    software engineering fundamentals and exploring hands-on agentic development.
+  github: https://github.com/bluntduo
+  linkedin: https://www.linkedin.com/in/illia-honta-16b569445/
+

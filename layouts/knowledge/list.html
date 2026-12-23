@@ -1,0 +1,40 @@
+{{ define "main" }}
+<section class="page-header">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ .Description }}</p>
+</section>
+
+<section id="articles" class="home-section" aria-labelledby="articles-title">
+  <div class="section-heading">
+    <h2 id="articles-title">Articles</h2>
+    <a href="{{ "posts/" | relURL }}">Blog archive →</a>
+  </div>
+  <div class="surface-card surface-card--list">
+    <ul class="entries">
+      {{- range hugo.Data.knowledge.articles }}
+        {{ partial "article-row.html" (dict "article" . "showAuthor" true) }}
+      {{- end }}
+    </ul>
+  </div>
+</section>
+
+<section id="talks" class="home-section" aria-labelledby="talks-title">
+  <h2 id="talks-title">Talks</h2>
+  <div class="surface-card surface-card--list">
+    <ul class="entries talks">
+      {{- range hugo.Data.knowledge.talks }}
+        {{ partial "talk-row.html" (dict "talk" . "showSpeaker" true) }}
+      {{- end }}
+    </ul>
+  </div>
+</section>
+
+<section id="teaching" class="home-section" aria-labelledby="teaching-title">
+  <h2 id="teaching-title">Teaching</h2>
+  <div class="stack">
+    {{- range hugo.Data.knowledge.teaching }}
+      {{ partial "teaching-card.html" (dict "item" . "showAuthor" true) }}
+    {{- end }}
+  </div>
+</section>
+{{ end }}

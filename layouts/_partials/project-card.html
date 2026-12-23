@@ -1,0 +1,35 @@
+{{- $project := .project -}}
+{{- $showStatus := .showStatus | default false -}}
+{{- $featured := .featured | default false -}}
+<article class="project-card{{ if $featured }} project-card--featured{{ end }}{{ if eq $project.status "archived" }} project-card--archived{{ end }}">
+  <div class="project-card__meta">
+    <span class="tag">{{ $project.category }}</span>
+    {{- if or $showStatus (eq $project.status "archived") (eq $project.status "experimental") -}}
+      <span class="status status--{{ $project.status }}">{{ $project.status | title }}</span>
+    {{- end -}}
+    <span class="attribution">{{ $project.attribution }}</span>
+  </div>
+  <h3>
+    {{- if $project.detailPath -}}
+      <a href="{{ strings.TrimPrefix "/" $project.detailPath | relURL }}">{{ $project.name }}</a>
+    {{- else if $project.websiteUrl -}}
+      <a href="{{ $project.websiteUrl }}" rel="noopener">{{ $project.name }}</a>
+    {{- else if $project.repoUrl -}}
+      <a href="{{ $project.repoUrl }}" rel="noopener">{{ $project.name }}</a>
+    {{- else -}}
+      {{ $project.name }}
+    {{- end -}}
+  </h3>
+  <p>{{ $project.shortDescription }}</p>
+  <ul class="card-links" aria-label="{{ $project.name }} links">
+    {{- if $project.websiteUrl -}}
+      <li><a{{ if $featured }} class="button button--primary"{{ end }} href="{{ $project.websiteUrl }}" rel="noopener">{{ $project.websiteLabel | default "Website" }}</a></li>
+    {{- end -}}
+    {{- if $project.repoUrl -}}
+      <li><a{{ if $featured }} class="button"{{ end }} href="{{ $project.repoUrl }}" rel="noopener">GitHub</a></li>
+    {{- end -}}
+    {{- if $project.detailPath -}}
+      <li><a href="{{ strings.TrimPrefix "/" $project.detailPath | relURL }}">Project notes</a></li>
+    {{- end -}}
+  </ul>
+</article>

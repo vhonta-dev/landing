@@ -1,9 +1,37 @@
+{{ define "head" }}
+{{- if eq .Section "posts" }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "{{ .Title }}",
+  "description": "{{ .Description | default site.Params.description }}",
+  "datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
+  "url": "{{ .Permalink }}",
+  "author": {
+    "@type": "Person",
+    "name": "{{ .Params.author | default "Vitalii Honta" }}",
+    "url": "{{ "vitalii/" | absURL }}"
+  }
+}
+</script>
+{{- end }}
+{{ end }}
+
 {{ define "main" }}
+{{- $authorName := .Params.author | default "Vitalii Honta" -}}
 <article class="article">
   <header>
-    <a href="{{ "posts/" | relURL }}">All writing</a>
+    <p class="breadcrumb">
+      <a href="{{ "posts/" | relURL }}">← All writing</a>
+      <span>·</span>
+      <a href="{{ "knowledge/" | relURL }}">Knowledge index</a>
+    </p>
     <h1>{{ .Title }}</h1>
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+    <p class="article-byline">
+      By <a href="{{ "vitalii/" | relURL }}">{{ $authorName }}</a>
+      {{- if not .Date.IsZero }} · <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>{{ end -}}
+    </p>
     {{ with .GetTerms "tags" }}
       <ul class="tags" aria-label="Topics">
         {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}

@@ -1,0 +1,39 @@
+{{ define "main" }}
+{{- $allProjects := sort hugo.Data.projects "order" -}}
+{{- $activeProjects := where $allProjects "status" "ne" "archived" -}}
+{{- $archivedProjects := where $allProjects "status" "eq" "archived" -}}
+
+<section class="page-header">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ .Description }}</p>
+</section>
+
+{{- if gt (len $activeProjects) 0 }}
+<section class="home-section" aria-labelledby="active-projects-title">
+  <div class="section-heading">
+    <h2 id="active-projects-title">Products &amp; active work</h2>
+  </div>
+  <div class="project-grid{{ if eq (len $activeProjects) 1 }} project-grid--single{{ end }}">
+    {{- range $activeProjects }}
+      {{ partial "project-card.html" (dict "project" . "featured" .featured "showStatus" true) }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+{{- if gt (len $archivedProjects) 0 }}
+<section class="home-section" aria-labelledby="archived-projects-title">
+  <div class="section-heading">
+    <div>
+      <h2 id="archived-projects-title">Open source &amp; archive</h2>
+      <p class="section-lead">Personal and community open-source projects preserved as part of our engineering history.</p>
+    </div>
+  </div>
+  <div class="project-grid">
+    {{- range $archivedProjects }}
+      {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+{{ end }}

@@ -1,6 +1,12 @@
 {{ define "main" }}
 <section class="archive">
   <h1>Page not found</h1>
-  <p><a href="{{ site.Home.RelPermalink }}">Back to the homepage</a> or <a href="{{ "posts/" | relURL }}">browse the writing archive</a>.</p>
+  <p class="lead">The page you requested could not be found.</p>
+  <ul class="card-links" aria-label="Helpful links">
+    <li><a class="button button--primary" href="{{ site.Home.RelPermalink }}">Back to vhonta.dev</a></li>
+    <li><a class="button" href="{{ "projects/" | relURL }}">Projects</a></li>
+    <li><a class="button" href="{{ "knowledge/" | relURL }}">Knowledge</a></li>
+    <li><a class="button" href="{{ "vitalii/" | relURL }}">Vitalii Honta</a></li>
+  </ul>
 </section>
 {{ end }}

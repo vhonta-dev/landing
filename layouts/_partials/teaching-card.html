@@ -1,0 +1,38 @@
+{{- $item := .item -}}
+{{- $showAuthor := .showAuthor | default false -}}
+<article class="teaching-card">
+  <div class="teaching-card__header">
+    <h3>{{ $item.title }}</h3>
+    <span class="entry-date">{{ $item.organization }} · {{ $item.year }}</span>
+  </div>
+  <p class="teaching-card__role">
+    {{ $item.role }}
+    {{- if $showAuthor -}}
+      {{- range $item.personIds -}}
+        {{- range where hugo.Data.people "id" . }} · <a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a>{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $item.format }} · {{ . }}{{ end -}}
+  </p>
+  <p>{{ $item.summary }}</p>
+  {{- with $item.reviews -}}
+    <div class="review-list" aria-label="Student feedback">
+      <p class="review-list__heading">Student feedback (translated from Ukrainian)</p>
+      <div class="review-grid">
+        {{- range . -}}
+          <blockquote class="review-quote">
+            <p>“{{ .quote }}”</p>
+            {{- with .date }}<footer>Student review · {{ . }}</footer>{{ end -}}
+          </blockquote>
+        {{- end -}}
+      </div>
+    </div>
+  {{- end -}}
+  {{- with $item.links -}}
+    <ul class="card-links" aria-label="{{ $item.title }} references">
+      {{- range . -}}
+        <li><a href="{{ .url }}" rel="noopener">{{ .label }}</a></li>
+      {{- end -}}
+    </ul>
+  {{- end -}}
+</article>

@@ -1,0 +1,51 @@
+{{ define "main" }}
+<section class="page-header">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ .Description }}</p>
+</section>
+
+<section class="home-section" aria-labelledby="contributors-title">
+  <h2 id="contributors-title">Members</h2>
+  <div class="people-grid">
+    {{- range hugo.Data.people }}
+    <article class="person-card">
+      {{- $person := . -}}
+      {{- if .portrait -}}
+        {{- with resources.Get .portrait }}
+          <img class="portrait portrait--md" src="{{ .RelPermalink }}" alt="{{ $person.name }}" width="{{ .Width }}" height="{{ .Height }}">
+        {{- end -}}
+      {{- else -}}
+        <div class="avatar-monogram" aria-hidden="true">{{ .initials | default (substr .name 0 1) }}</div>
+      {{- end -}}
+      <div>
+        <h3>
+          {{- if .profilePath -}}
+            <a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a>
+          {{- else -}}
+            {{ .name }}
+          {{- end -}}
+        </h3>
+        <p class="role-line">
+          {{ .labRole }}
+          {{- with .role }} · {{ . }}{{ end -}}
+          {{- with .location }} <span>· {{ . }}</span>{{ end -}}
+        </p>
+        {{- with .bio }}<p>{{ . | markdownify }}</p>{{ end -}}
+        <ul class="card-links" aria-label="{{ .name }} links">
+          {{- with .profilePath }}
+            <li><a class="button button--primary" href="{{ strings.TrimPrefix "/" . | relURL }}">Full profile</a></li>
+          {{- end -}}
+          {{- with .github }}
+            <li><a{{ if not $person.profilePath }} class="button"{{ end }} href="{{ . }}" rel="noopener">GitHub</a></li>
+          {{- end -}}
+          {{- with .linkedin }}
+            <li><a href="{{ . }}" rel="noopener">LinkedIn</a></li>
+          {{- end -}}
+        </ul>
+      </div>
+    </article>
+    {{- end }}
+  </div>
+  <p class="muted-note">vhonta.dev is a shared creative space for independent software work. Additional profiles and bios are updated as contributors choose to share them.</p>
+</section>
+{{ end }}
