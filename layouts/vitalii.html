@@ -1,28 +1,3 @@
-{{ define "head" }}
-{{- $person := index (where hugo.Data.people "id" (.Params.personId | default "vitalii")) 0 -}}
-{{- with $person }}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "{{ .name }}",
-  "jobTitle": "{{ .role }}",
-  "description": "{{ .shortBio }}",
-  "url": "{{ $.Permalink }}",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Prague",
-    "addressCountry": "CZ"
-  },
-  "sameAs": [
-    "{{ .github }}",
-    "{{ .linkedin }}"
-  ]
-}
-</script>
-{{- end }}
-{{ end }}
-
 {{ define "main" }}
 {{- $person := index (where hugo.Data.people "id" (.Params.personId | default "vitalii")) 0 -}}
 {{- $personProjects := slice -}}

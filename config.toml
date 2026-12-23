@@ -11,7 +11,7 @@ email = 'vitalii.honta@gmail.com'
 orgGithub = 'https://github.com/vhonta-dev'
 github = 'https://github.com/vitaliihonta'
 linkedin = 'https://www.linkedin.com/in/vitalii-honta-a70236129/'
-shareImage = 'images/cover.png'
+shareImage = 'images/og-vhonta.png'
 noindex = false
 
 [taxonomies]
