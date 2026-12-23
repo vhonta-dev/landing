@@ -1,4 +1,4 @@
 ---
 title: "Knowledge"
-description: "Technical articles, conference talks, and teaching by contributors at vhonta.dev."
+description: "Articles, conference talks, and Scala courses by vhonta.dev contributors."
 ---

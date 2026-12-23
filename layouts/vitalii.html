@@ -31,6 +31,8 @@
     {{- $personProjects = $personProjects | append . -}}
   {{- end -}}
 {{- end -}}
+{{- $activePersonProjects := where $personProjects "status" "ne" "archived" -}}
+{{- $archivedPersonProjects := where $personProjects "status" "eq" "archived" -}}
 {{- $personArticles := slice -}}
 {{- range hugo.Data.knowledge.articles -}}
   {{- if in .personIds $person.id -}}
@@ -91,16 +93,25 @@
 <section id="projects" class="home-section" aria-labelledby="projects-title">
   <div class="section-heading">
     <div>
-      <h2 id="projects-title">Independent projects &amp; open source</h2>
-      <p class="section-lead">Lab products under vhonta.dev alongside archived personal and community libraries.</p>
+      <h2 id="projects-title">Projects &amp; open source</h2>
+      <p class="section-lead">Active vhonta.dev work and archived Scala libraries.</p>
     </div>
     <a href="{{ "projects/" | relURL }}">All projects →</a>
   </div>
-  <div class="project-grid">
-    {{- range $personProjects }}
+  {{- if gt (len $activePersonProjects) 0 }}
+  <div class="project-grid project-grid--two">
+    {{- range $activePersonProjects }}
       {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
     {{- end }}
   </div>
+  {{- end }}
+  {{- if gt (len $archivedPersonProjects) 0 }}
+  <div class="project-grid" style="margin-top: 1.25rem;">
+    {{- range $archivedPersonProjects }}
+      {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
+    {{- end }}
+  </div>
+  {{- end }}
 </section>
 {{- end }}
 

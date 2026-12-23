@@ -4,11 +4,11 @@
   <p class="lead">{{ .Description }}</p>
 </section>
 
-<section class="home-section" aria-labelledby="contributors-title">
+<section class="monograph-band" aria-labelledby="contributors-title">
   <h2 id="contributors-title">Members</h2>
   <div class="people-grid">
     {{- range hugo.Data.people }}
-    <article class="person-card">
+    <article id="{{ .id }}" class="person-card">
       {{- $person := . -}}
       {{- if .portrait -}}
         {{- with resources.Get .portrait }}
@@ -34,18 +34,18 @@
         <ul class="card-links" aria-label="{{ .name }} links">
           {{- with .profilePath }}
             <li><a class="button button--primary" href="{{ strings.TrimPrefix "/" . | relURL }}">Full profile</a></li>
-          {{- end -}}
+          {{- end }}
           {{- with .github }}
-            <li><a{{ if not $person.profilePath }} class="button"{{ end }} href="{{ . }}" rel="noopener">GitHub</a></li>
-          {{- end -}}
+            <li><a href="{{ . }}" rel="noopener">GitHub</a></li>
+          {{- end }}
           {{- with .linkedin }}
             <li><a href="{{ . }}" rel="noopener">LinkedIn</a></li>
-          {{- end -}}
+          {{- end }}
         </ul>
       </div>
     </article>
     {{- end }}
   </div>
-  <p class="muted-note">vhonta.dev is a shared creative space for independent software work. Additional profiles and bios are updated as contributors choose to share them.</p>
+  <p class="muted-note">Profiles are listed with each contributor’s consent and updated as new people join.</p>
 </section>
 {{ end }}

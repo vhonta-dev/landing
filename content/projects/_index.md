@@ -1,4 +1,4 @@
 ---
 title: "Projects"
-description: "Lab products built at vhonta.dev alongside archived personal and community open-source libraries."
+description: "Active projects, shared open-source infrastructure, and archived Scala libraries."
 ---

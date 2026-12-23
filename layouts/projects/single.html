@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{- $project := index (where hugo.Data.projects "id" .Params.projectId) 0 -}}
+{{- $hasSchematic := in (slice "zio-temporal" "scala-ql" "trembita") $project.id -}}
 {{- $relatedArticles := slice -}}
 {{- range hugo.Data.knowledge.articles -}}
   {{- if in .projectIds $project.id -}}
@@ -16,11 +17,13 @@
 <article class="article">
   <header class="project-detail-header">
     <a href="{{ "projects/" | relURL }}">← All projects</a>
-    <div class="project-card__meta">
-      <span class="tag">{{ $project.category }}</span>
-      <span class="status status--{{ $project.status }}">{{ $project.status | title }}</span>
-      <span class="attribution">{{ $project.attribution }}</span>
-    </div>
+    <p class="project-meta-line">
+      <span class="meta-status meta-status--{{ $project.status }}">{{ $project.status | title }}</span>
+      <span>·</span>
+      <span>{{ $project.category }}</span>
+      <span>·</span>
+      <span>{{ $project.attribution }}</span>
+    </p>
     <h1>{{ $project.name }}</h1>
     <p class="lead">{{ $project.description }}</p>
     <ul class="card-links" aria-label="{{ $project.name }} links">
@@ -33,6 +36,18 @@
     </ul>
   </header>
 
+  {{- if $hasSchematic }}
+  <figure class="detail-schematic">
+    <img
+      src="{{ printf "images/plates/%s-schematic.svg" $project.id | relURL }}"
+      alt="{{ $project.name }} architecture diagram"
+      width="280"
+      height="92"
+    >
+    <figcaption>{{ $project.name }} architecture diagram</figcaption>
+  </figure>
+  {{- end }}
+
   {{- if .Content }}
   <div class="prose">
     {{ .Content }}
@@ -42,22 +57,26 @@
   {{- if gt (len $relatedArticles) 0 }}
   <section class="home-section" aria-labelledby="project-articles-title">
     <h2 id="project-articles-title">Related writing</h2>
-    <ul class="entries">
-      {{- range $relatedArticles }}
-        {{ partial "article-row.html" (dict "article" . "showAuthor" true) }}
-      {{- end }}
-    </ul>
+    <div class="surface-card surface-card--list">
+      <ul class="entries">
+        {{- range $relatedArticles }}
+          {{ partial "article-row.html" (dict "article" . "showAuthor" true) }}
+        {{- end }}
+      </ul>
+    </div>
   </section>
   {{- end }}
 
   {{- if gt (len $relatedTalks) 0 }}
   <section class="home-section" aria-labelledby="project-talks-title">
     <h2 id="project-talks-title">Related talks</h2>
-    <ul class="entries talks">
-      {{- range $relatedTalks }}
-        {{ partial "talk-row.html" (dict "talk" . "showSpeaker" true) }}
-      {{- end }}
-    </ul>
+    <div class="surface-card surface-card--list">
+      <ul class="entries talks">
+        {{- range $relatedTalks }}
+          {{ partial "talk-row.html" (dict "talk" . "showSpeaker" true) }}
+        {{- end }}
+      </ul>
+    </div>
   </section>
   {{- end }}
 

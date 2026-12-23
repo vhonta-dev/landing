@@ -11,73 +11,125 @@
 {{ end }}
 
 {{ define "main" }}
-{{- $featuredProjects := sort (where hugo.Data.projects "featured" true) "order" -}}
-{{- $founder := index (where hugo.Data.people "id" "vitalii") 0 -}}
+{{- $allProjects := sort hugo.Data.projects "order" -}}
+{{- $uchiva := index (where $allProjects "id" "uchiva") 0 -}}
+{{- $infra := index (where $allProjects "id" "infra") 0 -}}
+{{- $archiveProjects := where $allProjects "status" "eq" "archived" -}}
 {{- $featuredArticles := where hugo.Data.knowledge.articles "featured" true -}}
 
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{{ site.Params.tagline }}</h1>
-  <p class="lead"><strong>vhonta.dev</strong> is an independent software lab where curious minds come together to explore ideas, build useful products, and experiment with technology.</p>
-  <div class="hero-actions">
-    <a class="button button--primary" href="{{ "projects/" | relURL }}">Explore projects</a>
-    <a class="button" href="{{ "contact/" | relURL }}">Get in touch</a>
-    {{- with $founder }}
-      <a class="hero-founder-link" href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">Founder: {{ .name }} →</a>
-    {{- end }}
+<section class="monograph-hero" aria-labelledby="hero-title">
+  <div class="monograph-hero__copy">
+    <h1 id="hero-title">{{ site.Params.tagline }}</h1>
+    <p class="lead">Independent software lab building Uchiva and running our apps on shared, open-source cloud infrastructure.</p>
+    <div class="hero-actions">
+      {{- with $uchiva }}
+        <a class="button button--primary" href="{{ .websiteUrl }}" rel="noopener">{{ .websiteLabel | default "Visit Uchiva" }}</a>
+      {{- else }}
+        <a class="button button--primary" href="{{ "projects/" | relURL }}">See projects</a>
+      {{- end }}
+      <a class="text-action" href="{{ "projects/" | relURL }}">All projects</a>
+    </div>
+  </div>
+  <div class="monograph-hero__visual">
+    {{ partial "uchiva-plate.html" (dict "project" $uchiva "caption" "Uchiva on iPhone and Apple Watch" "showAction" true) }}
   </div>
 </section>
 
-{{- if gt (len $featuredProjects) 0 }}
-<section class="home-section" aria-labelledby="featured-projects-title">
-  <div class="section-heading">
+{{- with $infra }}
+<section class="monograph-band" aria-labelledby="shared-infra-title">
+  <div class="band-heading">
     <div>
-      <h2 id="featured-projects-title">Featured {{ if eq (len $featuredProjects) 1 }}project{{ else }}projects{{ end }}</h2>
-      <p class="section-lead">Independent products and experiments built at vhonta.dev.</p>
+      <h2 id="shared-infra-title">Shared infrastructure</h2>
+      <p class="section-lead">Terraform, K3s, Argo CD, and Cloud SQL on Google Cloud.</p>
     </div>
-    <a href="{{ "projects/" | relURL }}">All projects →</a>
+    <a href="{{ .repoUrl }}" rel="noopener">vhonta-dev/infra →</a>
   </div>
-  <div class="project-grid{{ if eq (len $featuredProjects) 1 }} project-grid--single{{ end }}">
-    {{- range $featuredProjects }}
-      {{ partial "project-card.html" (dict "project" . "featured" true "showStatus" false) }}
+  <div class="infra-plate">
+    <div class="infra-plate__copy">
+      <p class="project-meta-line">
+        <span class="meta-active">Open source</span>
+        <span>·</span>
+        <span>Google Cloud · europe-central2</span>
+      </p>
+      <p>Our apps share one Warsaw setup in <code>europe-central2</code> with GitOps deploys and per-app PostgreSQL databases. Only vhonta.dev apps run on the cluster; the Terraform config, runbooks, and specs are open source on GitHub.</p>
+      <div class="hero-actions">
+        <a class="button" href="{{ .repoUrl }}" rel="noopener">vhonta-dev/infra on GitHub</a>
+        <a class="text-action" href="https://github.com/vhonta-dev/specs" rel="noopener">Shared specs</a>
+      </div>
+    </div>
+    <figure class="infra-plate__figure">
+      <img
+        src="{{ "images/plates/infra-schematic.svg" | relURL }}"
+        alt="Diagram of vhonta.dev shared open-source infrastructure: Terraform and Argo CD managing Google Cloud K3s and Cloud SQL"
+        width="420"
+        height="132"
+        loading="lazy"
+      >
+      <figcaption>vhonta-dev/infra · Terraform, K3s, Argo CD, Cloud SQL</figcaption>
+    </figure>
+  </div>
+</section>
+{{- end }}
+
+{{- if gt (len $archiveProjects) 0 }}
+<section class="monograph-band" aria-labelledby="open-source-title">
+  <div class="band-heading">
+    <div>
+      <h2 id="open-source-title">Open source</h2>
+      <p class="section-lead">Earlier Scala libraries by Vitalii.</p>
+    </div>
+    <a href="{{ "projects/#open-source" | relURL }}">Full catalog →</a>
+  </div>
+  <div class="project-grid">
+    {{- range $archiveProjects }}
+      {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" false) }}
     {{- end }}
   </div>
 </section>
 {{- end }}
 
-<section class="home-section" aria-labelledby="about-lab-title">
-  <h2 id="about-lab-title">About vhonta.dev</h2>
-  <div class="about-grid">
-    <div class="surface-card about-copy">
-      <p>vhonta.dev is a small, independent space for software development and experimentation — a shared home for turning curiosity into practical tools and products.</p>
-      <p>Projects span both active lab products and open-source engineering history contributed by the people behind the lab.</p>
-      <p><a href="{{ "people/" | relURL }}">Meet the people →</a></p>
+<section class="monograph-band" aria-labelledby="people-title">
+  <div class="band-heading">
+    <div>
+      <h2 id="people-title">People</h2>
+      <p class="section-lead">Small team behind{{- with $uchiva }} <a href="{{ .websiteUrl }}" rel="noopener">{{ .name }}</a> and{{- end }} vhonta.dev.</p>
     </div>
-    {{- with $founder }}
-    <aside class="founder-card" aria-label="Founder">
-      {{ with resources.Get .portrait }}
-        <img class="portrait portrait--sm" src="{{ .RelPermalink }}" alt="{{ $founder.name }}" width="{{ .Width }}" height="{{ .Height }}">
-      {{ end }}
-      <div>
-        <h3><a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a></h3>
-        <p class="founder-card__role">{{ .labRole }} · {{ .location }}</p>
-        <p>{{ .shortBio }}</p>
-        <p class="founder-card__link"><a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">Read personal portfolio →</a></p>
-      </div>
-    </aside>
-    {{- end }}
+    <a href="{{ "people/" | relURL }}">All members →</a>
   </div>
+  <ul class="people-strip">
+    {{- range hugo.Data.people }}
+      {{- $person := . -}}
+      <li class="people-strip__card">
+        {{- if .profilePath }}
+          <a class="people-strip__link" href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">
+        {{- else }}
+          <a class="people-strip__link" href="{{ "people/" | relURL }}#{{ .id }}">
+        {{- end }}
+          {{- with resources.Get .portrait }}
+            <span class="people-strip__frame">
+              <img src="{{ .RelPermalink }}" alt="{{ $person.name }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy">
+            </span>
+          {{- end }}
+          <span class="people-strip__meta">
+            <span class="people-strip__name">{{ .name }}</span>
+            <span class="people-strip__role">{{ .labRole }} · {{ .role }}</span>
+          </span>
+        </a>
+      </li>
+    {{- end }}
+  </ul>
 </section>
 
 {{- if gt (len $featuredArticles) 0 }}
-<section class="home-section" aria-labelledby="recent-knowledge-title">
-  <div class="section-heading">
+<section class="monograph-band" aria-labelledby="recent-knowledge-title">
+  <div class="band-heading">
     <div>
       <h2 id="recent-knowledge-title">Recent writing</h2>
-      <p class="section-lead">Technical articles and notes by individual contributors.</p>
+      <p class="section-lead">Notes on Scala, ZIO, and Temporal workflows.</p>
     </div>
     <a href="{{ "knowledge/" | relURL }}">Browse Knowledge →</a>
   </div>
-  <div class="surface-card surface-card--list">
+  <div class="mounted-list">
     <ul class="entries">
       {{- range $featuredArticles }}
         {{ partial "article-row.html" (dict "article" . "showAuthor" true) }}
@@ -87,13 +139,15 @@
 </section>
 {{- end }}
 
-<section class="home-section" aria-labelledby="collaborate-title">
+<section class="monograph-band" aria-labelledby="collaborate-title">
   <div class="callout">
-    <h2 id="collaborate-title">Let’s build something together.</h2>
-    <p>Have an idea, share our curiosity, or simply want to collaborate? We’d love to hear from you.</p>
-    <div class="hero-actions">
-      <a class="button button--primary" href="{{ "contact/" | relURL }}">Contact vhonta.dev</a>
-      <a class="button" href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a>
+    <div class="callout__copy">
+      <h2 id="collaborate-title">Get in touch</h2>
+      <p>Email Vitalii if you have questions about Uchiva or want to talk about a project.</p>
+    </div>
+    <div class="callout__actions">
+      <a class="button button--primary" href="mailto:{{ site.Params.email }}">{{ site.Params.email }}</a>
+      <a class="text-action" href="{{ "contact/" | relURL }}">Contact &amp; links</a>
     </div>
   </div>
 </section>

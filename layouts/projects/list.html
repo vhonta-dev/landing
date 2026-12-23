@@ -9,24 +9,75 @@
 </section>
 
 {{- if gt (len $activeProjects) 0 }}
-<section class="home-section" aria-labelledby="active-projects-title">
-  <div class="section-heading">
-    <h2 id="active-projects-title">Products &amp; active work</h2>
+<section id="active-projects" class="monograph-band" aria-labelledby="active-projects-title">
+  <div class="band-heading">
+    <h2 id="active-projects-title">Active work</h2>
   </div>
-  <div class="project-grid{{ if eq (len $activeProjects) 1 }} project-grid--single{{ end }}">
-    {{- range $activeProjects }}
+  {{- range $activeProjects }}
+    {{- if eq .id "uchiva" }}
+    <article class="featured-project-spread">
+      <div class="featured-project-spread__copy">
+        <p class="project-meta-line">
+          <span class="meta-active">{{ .status | title }}</span>
+          <span>·</span>
+          <span>{{ .category }}</span>
+          <span>·</span>
+          <span>{{ .attribution }}</span>
+        </p>
+        <h3><a href="{{ .websiteUrl }}" rel="noopener">{{ .name }}</a></h3>
+        <p>{{ .description }}</p>
+        <ul class="card-links" aria-label="{{ .name }} links">
+          {{- if .websiteUrl }}
+            <li><a class="button button--primary" href="{{ .websiteUrl }}" rel="noopener">{{ .websiteLabel | default "Visit website" }}</a></li>
+          {{- end }}
+          {{- if .repoUrl }}
+            <li><a class="text-action" href="{{ .repoUrl }}" rel="noopener">GitHub</a></li>
+          {{- end }}
+        </ul>
+      </div>
+      <div class="featured-project-spread__plate">
+        {{ partial "uchiva-plate.html" (dict "project" . "caption" "Uchiva on iPhone and Apple Watch" "showAction" false) }}
+      </div>
+    </article>
+    {{- else if eq .id "infra" }}
+    <article id="shared-infra" class="infra-plate">
+      <div class="infra-plate__copy">
+        <p class="project-meta-line">
+          <span class="meta-active">Open source</span>
+          <span>·</span>
+          <span>{{ .attribution }}</span>
+        </p>
+        <h3><a href="{{ .repoUrl }}" rel="noopener">{{ .name }}</a></h3>
+        <p>{{ .description }}</p>
+        <ul class="card-links" aria-label="{{ .name }} links">
+          <li><a class="button" href="{{ .repoUrl }}" rel="noopener">vhonta-dev/infra on GitHub</a></li>
+          <li><a class="text-action" href="https://github.com/vhonta-dev/specs" rel="noopener">Shared specs</a></li>
+        </ul>
+      </div>
+      <figure class="infra-plate__figure">
+        <img
+          src="{{ "images/plates/infra-schematic.svg" | relURL }}"
+          alt="Diagram of shared open-source infrastructure: Terraform and Argo CD deploying Uchiva and future lab apps onto Google Cloud K3s and Cloud SQL"
+          width="420"
+          height="132"
+          loading="lazy"
+        >
+        <figcaption>vhonta-dev/infra · open-source Terraform &amp; GitOps</figcaption>
+      </figure>
+    </article>
+    {{- else }}
       {{ partial "project-card.html" (dict "project" . "featured" .featured "showStatus" true) }}
     {{- end }}
-  </div>
+  {{- end }}
 </section>
 {{- end }}
 
 {{- if gt (len $archivedProjects) 0 }}
-<section class="home-section" aria-labelledby="archived-projects-title">
-  <div class="section-heading">
+<section id="open-source" class="monograph-band" aria-labelledby="archived-projects-title">
+  <div class="band-heading">
     <div>
-      <h2 id="archived-projects-title">Open source &amp; archive</h2>
-      <p class="section-lead">Personal and community open-source projects preserved as part of our engineering history.</p>
+      <h2 id="archived-projects-title">Archived open source</h2>
+      <p class="section-lead">Earlier Scala libraries by Vitalii, kept here for reference.</p>
     </div>
   </div>
   <div class="project-grid">

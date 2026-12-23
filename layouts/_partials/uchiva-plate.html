@@ -1,0 +1,24 @@
+{{- $project := .project -}}
+{{- $caption := .caption | default "Uchiva on iPhone and Apple Watch" -}}
+{{- $showAction := .showAction | default true -}}
+{{- $devices := resources.Get "images/uchiva/uchiva-apple-devices.png" -}}
+<figure class="monograph-plate" aria-labelledby="uchiva-plate-caption">
+  <div class="monograph-plate__sheet monograph-plate__sheet--media">
+    {{- with $devices }}
+      <div class="monograph-plate__shot">
+        <img
+          src="{{ .RelPermalink }}"
+          alt="Uchiva scoreboard running on an iPhone and a paired Apple Watch"
+          width="{{ .Width }}"
+          height="{{ .Height }}"
+        >
+      </div>
+    {{- end }}
+  </div>
+  <figcaption id="uchiva-plate-caption" class="monograph-plate__caption">
+    <span>{{ $caption }}</span>
+    {{- if and $showAction $project $project.websiteUrl }}
+      <a href="{{ $project.websiteUrl }}" rel="noopener">{{ $project.websiteLabel | default "Visit Uchiva" }} →</a>
+    {{- end }}
+  </figcaption>
+</figure>
