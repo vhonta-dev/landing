@@ -1,0 +1,152 @@
+# Shared Knowledge index for vhonta.dev: Articles, Talks, and Teaching.
+# Items link to people via personIds and to projects via projectIds.
+
+articles:
+  - id: workflows-activities
+    title: Working with Workflows and Activities
+    date: "2023-10-02"
+    displayDate: Oct 2023
+    pageRef: posts/workflows-activities
+    description: Explore the essential components of Temporal — Workflows and Activities — using ZIO Temporal.
+    featured: true
+    personIds:
+      - vitalii
+    projectIds:
+      - zio-temporal
+
+  - id: zio-temporal-intro
+    title: "Temporal Workflows with ZIO: Introduction"
+    date: "2023-09-05"
+    displayDate: Sep 2023
+    pageRef: posts/zio-temporal-intro
+    description: Meet Temporal, a distributed workflow management system for building resilient applications in Scala with ZIO.
+    featured: true
+    personIds:
+      - vitalii
+    projectIds:
+      - zio-temporal
+
+  - id: my-first-blog-post
+    title: Welcome to my personal blog!
+    date: "2023-06-29"
+    displayDate: Jun 2023
+    pageRef: posts/my-first-blog-post
+    description: Introduction to Vitalii’s personal technical blog covering functional programming, data engineering, and distributed systems.
+    featured: false
+    personIds:
+      - vitalii
+    projectIds: []
+
+  - id: trembita-series-0
+    title: "Trembita series #0 — Cats in practice"
+    date: "2018-01-01"
+    displayDate: Historical · Medium
+    externalUrl: https://medium.com/@honta/trembita-series-0-cats-in-practice-59213601ce6b
+    source: Medium
+    description: Early technical article introducing Trembita and practical functional programming with Cats.
+    featured: false
+    personIds:
+      - vitalii
+    projectIds:
+      - trembita
+
+talks:
+  - id: functional-scala-2023
+    year: 2023
+    event: Functional Scala
+    title: "Solid & Flexible: The Tour of Temporal Workflows"
+    url: https://www.youtube.com/watch?v=3vC_2lL8eLI
+    personIds:
+      - vitalii
+    projectIds:
+      - zio-temporal
+
+  - id: functional-scala-2022
+    year: 2022
+    event: Functional Scala
+    title: Build Invincible Apps with ZIO and Temporal
+    url: https://www.youtube.com/watch?v=8MUnEahr5tk
+    personIds:
+      - vitalii
+    projectIds:
+      - zio-temporal
+
+  - id: scala-ukraine-2022
+    year: 2022
+    event: Scala Ukraine
+    title: Stress-free DWH with Delta Lake
+    url: https://youtu.be/CLL-4R_kx7Q
+    language: Ukrainian
+    personIds:
+      - vitalii
+    projectIds: []
+
+  - id: scalaua-2020
+    year: 2020
+    event: ScalaUA
+    title: Scala 3 in Action
+    url: https://youtu.be/S2a57ddG5wQ
+    personIds:
+      - vitalii
+    projectIds: []
+
+  - id: scalaua-2019
+    year: 2019
+    event: ScalaUA
+    title: Cakeless — better reader monad for cake pattern with Cats and ZIO
+    url: https://youtu.be/QSAQffmRPXA
+    personIds:
+      - vitalii
+    projectIds: []
+
+  - id: scalaua-2018
+    year: 2018
+    event: ScalaUA
+    title: Project Trembita — Functional Data Pipelining
+    url: https://youtu.be/PDBVCVv4mVc
+    personIds:
+      - vitalii
+    projectIds:
+      - trembita
+
+teaching:
+  - id: robot-dreams-scala-developer-2022
+    year: 2022
+    organization: robot_dreams
+    title: Scala Developer
+    role: Course author and lecturer
+    format: 18 lessons · 17 assignments · final project
+    summary: >-
+      Practical course covering functional programming, reactive and event-driven
+      systems, Scala backend development, microservices, databases, and messaging.
+    personIds:
+      - vitalii
+    projectIds: []
+    links:
+      - label: Course announcement (DOU archive)
+        url: https://dou.ua/calendar/archive/online/460/
+      - label: Reference webinar (Ukrainian)
+        url: https://robotdreams.cc/course/when-and-why-to-use-the-scala-language
+      - label: Public student reviews
+        url: https://comment.company/luna13/3/
+    reviews:
+      - quote: >-
+          The only entry point into Scala today that covers both the depth of
+          functional programming paradigms and the breadth of the ecosystem —
+          great for career switchers, system designers, and anyone ready to
+          explore something new.
+        date: Mar 2023
+      - quote: >-
+          I really enjoyed the lecturer and his teaching style: plenty of
+          material, thorough homework reviews, and detailed feedback. I learned
+          the fundamentals and now understand how to apply them in real
+          projects. No topic felt too hard because every question was answered
+          in depth.
+        date: Feb 2023
+      - quote: >-
+          Even with prior Scala experience, Vitalii helped me deepen my
+          knowledge and map out what to learn next. Lectures matched the
+          practice well, assignments had clear instructions, and Vitalii always
+          gave thorough homework feedback and helped in Slack whenever
+          questions came up.
+        date: Feb 2023

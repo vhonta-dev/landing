@@ -1,0 +1,40 @@
+{{- $article := .article -}}
+{{- $showAuthor := .showAuthor | default true -}}
+{{- $href := "" -}}
+{{- $isExternal := false -}}
+{{- if $article.pageRef -}}
+  {{- with site.GetPage $article.pageRef -}}
+    {{- $href = .RelPermalink -}}
+  {{- end -}}
+{{- else if $article.externalUrl -}}
+  {{- $href = $article.externalUrl -}}
+  {{- $isExternal = true -}}
+{{- end -}}
+<li>
+  <div>
+    <a href="{{ $href }}"{{ if $isExternal }} rel="noopener"{{ end }}>{{ $article.title }}</a>
+    {{- with $article.description }}<p>{{ . }}</p>{{ end -}}
+    {{- if or $showAuthor (gt (len $article.projectIds) 0) -}}
+      <p class="entry-meta">
+        {{- if $showAuthor -}}
+          {{- range $i, $pid := $article.personIds -}}
+            {{- range where hugo.Data.people "id" $pid -}}
+              {{- if $i }}, {{ end -}}<a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a>
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- range $article.projectIds -}}
+          {{- range where hugo.Data.projects "id" . -}}
+            {{- if $showAuthor }} · {{ end -}}
+            {{- if .detailPath -}}
+              <a href="{{ strings.TrimPrefix "/" .detailPath | relURL }}">{{ .name }}</a>
+            {{- else -}}
+              {{ .name }}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      </p>
+    {{- end -}}
+  </div>
+  <span class="entry-date">{{ $article.displayDate }}</span>
+</li>

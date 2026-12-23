@@ -1,0 +1,31 @@
+{{- $talk := .talk -}}
+{{- $showSpeaker := .showSpeaker | default false -}}
+<li>
+  <div>
+    <a href="{{ $talk.url }}" rel="noopener">{{ $talk.title }}</a>
+    {{- if or $showSpeaker (gt (len $talk.projectIds) 0) -}}
+      <p class="entry-meta">
+        {{- if $showSpeaker -}}
+          {{- range $i, $pid := $talk.personIds -}}
+            {{- range where hugo.Data.people "id" $pid -}}
+              {{- if $i }}, {{ end -}}<a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a>
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- range $talk.projectIds -}}
+          {{- range where hugo.Data.projects "id" . -}}
+            {{- if $showSpeaker }} · {{ end -}}
+            {{- if .detailPath -}}
+              <a href="{{ strings.TrimPrefix "/" .detailPath | relURL }}">{{ .name }}</a>
+            {{- else -}}
+              {{ .name }}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      </p>
+    {{- end -}}
+  </div>
+  <span class="entry-date">
+    {{ $talk.event }} · {{ $talk.year }}{{ with $talk.language }} · {{ . }}{{ end }}{{ with $talk.format }} · {{ . }}{{ end }}
+  </span>
+</li>

@@ -1,0 +1,149 @@
+{{ define "head" }}
+{{- $person := index (where hugo.Data.people "id" (.Params.personId | default "vitalii")) 0 -}}
+{{- with $person }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "{{ .name }}",
+  "jobTitle": "{{ .role }}",
+  "description": "{{ .shortBio }}",
+  "url": "{{ $.Permalink }}",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Prague",
+    "addressCountry": "CZ"
+  },
+  "sameAs": [
+    "{{ .github }}",
+    "{{ .linkedin }}"
+  ]
+}
+</script>
+{{- end }}
+{{ end }}
+
+{{ define "main" }}
+{{- $person := index (where hugo.Data.people "id" (.Params.personId | default "vitalii")) 0 -}}
+{{- $personProjects := slice -}}
+{{- range sort hugo.Data.projects "order" -}}
+  {{- if in .personIds $person.id -}}
+    {{- $personProjects = $personProjects | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $personArticles := slice -}}
+{{- range hugo.Data.knowledge.articles -}}
+  {{- if in .personIds $person.id -}}
+    {{- $personArticles = $personArticles | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $personTalks := slice -}}
+{{- range hugo.Data.knowledge.talks -}}
+  {{- if in .personIds $person.id -}}
+    {{- $personTalks = $personTalks | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $personTeaching := slice -}}
+{{- range hugo.Data.knowledge.teaching -}}
+  {{- if in .personIds $person.id -}}
+    {{- $personTeaching = $personTeaching | append . -}}
+  {{- end -}}
+{{- end -}}
+
+<section class="intro" aria-labelledby="intro-title">
+  <div>
+    <h1 id="intro-title">{{ $person.name }}</h1>
+    <p class="role">{{ $person.role }} <span>· {{ $person.location }} · {{ $person.labRole }} of <a href="{{ site.Home.RelPermalink }}">vhonta.dev</a></span></p>
+    <p class="bio">{{ $person.bio }}</p>
+    <ul class="contact" aria-label="Personal contact and profiles">
+      <li><a class="button button--primary" href="mailto:{{ $person.email }}">Email Vitalii</a></li>
+      <li><a href="{{ $person.github }}" rel="noopener">Personal GitHub</a></li>
+      <li><a href="{{ $person.linkedin }}" rel="noopener">LinkedIn</a></li>
+      <li><a href="{{ strings.TrimPrefix "/" $person.cvPath | relURL }}">CV</a></li>
+    </ul>
+  </div>
+  {{ with resources.Get $person.portrait }}
+    <img class="portrait" src="{{ .RelPermalink }}" alt="{{ $person.name }}" width="{{ .Width }}" height="{{ .Height }}">
+  {{ end }}
+</section>
+
+<section id="experience" class="home-section" aria-labelledby="experience-title">
+  <h2 id="experience-title">Experience</h2>
+  <div class="surface-card">
+    <ol class="timeline">
+      {{- range $person.experience }}
+      <li>
+        <p class="timeline-date">{{ .period }}</p>
+        <div>
+          <h3>
+            {{- with .logo }}<img src="{{ . | relURL }}" alt="" width="24" height="24">{{ end }}
+            {{ .company }}
+          </h3>
+          <p><strong>{{ .role }}</strong> · {{ .summary }}</p>
+        </div>
+      </li>
+      {{- end }}
+    </ol>
+  </div>
+</section>
+
+{{- if gt (len $personProjects) 0 }}
+<section id="projects" class="home-section" aria-labelledby="projects-title">
+  <div class="section-heading">
+    <div>
+      <h2 id="projects-title">Independent projects &amp; open source</h2>
+      <p class="section-lead">Lab products under vhonta.dev alongside archived personal and community libraries.</p>
+    </div>
+    <a href="{{ "projects/" | relURL }}">All projects →</a>
+  </div>
+  <div class="project-grid">
+    {{- range $personProjects }}
+      {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+{{- if gt (len $personTeaching) 0 }}
+<section id="teaching" class="home-section" aria-labelledby="teaching-title">
+  <h2 id="teaching-title">Teaching</h2>
+  <div class="stack">
+    {{- range $personTeaching }}
+      {{ partial "teaching-card.html" (dict "item" . "showAuthor" false) }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+{{- if gt (len $personTalks) 0 }}
+<section id="talks" class="home-section" aria-labelledby="talks-title">
+  <div class="section-heading">
+    <h2 id="talks-title">Speaking</h2>
+    <a href="{{ "knowledge/#talks" | relURL }}">Knowledge index →</a>
+  </div>
+  <div class="surface-card surface-card--list">
+    <ul class="entries talks">
+      {{- range $personTalks }}
+        {{ partial "talk-row.html" (dict "talk" . "showSpeaker" false) }}
+      {{- end }}
+    </ul>
+  </div>
+</section>
+{{- end }}
+
+{{- if gt (len $personArticles) 0 }}
+<section id="writing" class="home-section" aria-labelledby="writing-title">
+  <div class="section-heading">
+    <h2 id="writing-title">Writing</h2>
+    <a href="{{ "posts/" | relURL }}">All writing →</a>
+  </div>
+  <div class="surface-card surface-card--list">
+    <ul class="entries">
+      {{- range $personArticles }}
+        {{ partial "article-row.html" (dict "article" . "showAuthor" false) }}
+      {{- end }}
+    </ul>
+  </div>
+</section>
+{{- end }}
+{{ end }}

@@ -1,6 +1,10 @@
 {{ define "main" }}
 <section class="archive">
-  <h1>{{ if eq .RelPermalink (("posts/" | relURL)) }}Writing{{ else }}{{ .Title }}{{ end }}</h1>
+  <p class="breadcrumb"><a href="{{ "knowledge/" | relURL }}">← Knowledge index</a></p>
+  <h1>{{ if eq .RelPermalink ("posts/" | relURL) }}Writing{{ else }}{{ .Title }}{{ end }}</h1>
+  {{ if eq .RelPermalink ("posts/" | relURL) }}
+    <p class="lead">Technical articles by <a href="{{ "vitalii/" | relURL }}">Vitalii Honta</a>. Also indexed in <a href="{{ "knowledge/" | relURL }}">Knowledge</a> alongside talks and teaching.</p>
+  {{ end }}
   <ul class="entries">
     {{ range .Pages }}
       {{ partial "post-row.html" . }}

@@ -1,0 +1,77 @@
+{{ define "main" }}
+{{- $project := index (where hugo.Data.projects "id" .Params.projectId) 0 -}}
+{{- $relatedArticles := slice -}}
+{{- range hugo.Data.knowledge.articles -}}
+  {{- if in .projectIds $project.id -}}
+    {{- $relatedArticles = $relatedArticles | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $relatedTalks := slice -}}
+{{- range hugo.Data.knowledge.talks -}}
+  {{- if in .projectIds $project.id -}}
+    {{- $relatedTalks = $relatedTalks | append . -}}
+  {{- end -}}
+{{- end -}}
+
+<article class="article">
+  <header class="project-detail-header">
+    <a href="{{ "projects/" | relURL }}">← All projects</a>
+    <div class="project-card__meta">
+      <span class="tag">{{ $project.category }}</span>
+      <span class="status status--{{ $project.status }}">{{ $project.status | title }}</span>
+      <span class="attribution">{{ $project.attribution }}</span>
+    </div>
+    <h1>{{ $project.name }}</h1>
+    <p class="lead">{{ $project.description }}</p>
+    <ul class="card-links" aria-label="{{ $project.name }} links">
+      {{- if $project.websiteUrl }}
+        <li><a class="button button--primary" href="{{ $project.websiteUrl }}" rel="noopener">{{ $project.websiteLabel | default "Website" }}</a></li>
+      {{- end }}
+      {{- if $project.repoUrl }}
+        <li><a class="button" href="{{ $project.repoUrl }}" rel="noopener">GitHub repository</a></li>
+      {{- end }}
+    </ul>
+  </header>
+
+  {{- if .Content }}
+  <div class="prose">
+    {{ .Content }}
+  </div>
+  {{- end }}
+
+  {{- if gt (len $relatedArticles) 0 }}
+  <section class="home-section" aria-labelledby="project-articles-title">
+    <h2 id="project-articles-title">Related writing</h2>
+    <ul class="entries">
+      {{- range $relatedArticles }}
+        {{ partial "article-row.html" (dict "article" . "showAuthor" true) }}
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- if gt (len $relatedTalks) 0 }}
+  <section class="home-section" aria-labelledby="project-talks-title">
+    <h2 id="project-talks-title">Related talks</h2>
+    <ul class="entries talks">
+      {{- range $relatedTalks }}
+        {{ partial "talk-row.html" (dict "talk" . "showSpeaker" true) }}
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- if gt (len $project.personIds) 0 }}
+  <section class="home-section" aria-labelledby="project-contributors-title">
+    <h2 id="project-contributors-title">Contributors</h2>
+    <ul class="inline-list">
+      {{- range $project.personIds -}}
+        {{- range where hugo.Data.people "id" . -}}
+          <li><a href="{{ strings.TrimPrefix "/" .profilePath | relURL }}">{{ .name }}</a> <span>· {{ .role }}</span></li>
+        {{- end -}}
+      {{- end -}}
+    </ul>
+  </section>
+  {{- end }}
+</article>
+{{ end }}

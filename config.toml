@@ -1,14 +1,18 @@
 baseURL = 'https://vhonta.dev/'
 locale = 'en-US'
-title = 'Vitalii Honta'
+title = 'vhonta.dev'
 enableRobotsTXT = false
 
 [params]
-description = 'Staff software engineer in Prague working on distributed systems, backend platforms, and data infrastructure.'
+brandDescriptor = 'Independent Software Lab'
+tagline = 'Curiosity turned into software.'
+description = 'An independent software lab where curious minds come together to explore ideas, build useful products, and experiment with technology.'
 email = 'vitalii.honta@gmail.com'
+orgGithub = 'https://github.com/vhonta-dev'
 github = 'https://github.com/vitaliihonta'
 linkedin = 'https://www.linkedin.com/in/vitalii-honta-a70236129/'
 shareImage = 'images/cover.png'
+noindex = false
 
 [taxonomies]
 series = 'series'
