@@ -124,8 +124,8 @@ teaching:
       - vitalii
     projectIds: []
     links:
-      - label: Course announcement (DOU archive)
-        url: https://dou.ua/calendar/archive/online/460/
+      - label: Course announcement (DOU)
+        url: https://dou.ua/calendar/44933/
       - label: Reference webinar (Ukrainian)
         url: https://robotdreams.cc/course/when-and-why-to-use-the-scala-language
       - label: Public student reviews
