@@ -1045,10 +1045,15 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
 .prose pre {
   overflow-x: auto;
   padding: 1.05rem 1.15rem;
-  background: var(--plate);
+  background: var(--plate) !important;
   border: 1px solid var(--rule);
   border-radius: var(--radius-inner);
   font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.prose .highlight pre {
+  box-shadow: var(--shadow-soft);
 }
 .prose .mermaid svg[aria-roledescription^="flowchart"] { min-width: 42rem; }
 .prose code {

@@ -20,12 +20,12 @@
   - Docs: https://zio-temporal.vhonta.dev/
   - Repository: https://github.com/vitaliihonta/zio-temporal
   - Packages (Maven Central): https://mvnrepository.com/artifact/dev.vhonta/zio-temporal-core
-- **ScalaQL**: Type-safe Scala query DSL for collections, CSV, JSON, and Excel files.
+- **ScalaQL**: Type-safe Scala 2 & 3 query DSL (inspired by Trembita's Query DSL) with joins, aggregations, macro-powered rollup/cube/grouping sets, window functions, and pluggable sources/sinks for collections, CSV, JSON, Excel, and HTML reports.
   - Overview: https://vhonta.dev/projects/scala-ql/
   - Docs: https://scala-ql.vhonta.dev/
   - Repository: https://github.com/vitaliihonta/scala-ql
   - Packages (Maven Central): https://mvnrepository.com/artifact/dev.vhonta/scala-ql
-- **Cakeless**: Compile-time macro dependency injection library for Scala wiring cake traits, constructors, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments (solo project by Vitalii Honta, published under his university's `itkpi` org).
+- **Cakeless**: Early ZIO compile-time macro dependency injection experiment that predated `ZLayer` and `zio-magic` (now obsolete). Wired cake traits, constructors, `supertagged` types, and effectful lifecycle hooks into `ZIO`, `ZManaged`, and custom `ZEnvLike` environments (solo project by Vitalii Honta, published under his university's `itkpi` org).
   - Overview: https://vhonta.dev/projects/cakeless/
   - Repository: https://github.com/itkpi/cakeless
 - **Trembita**: Functional data-pipelining library for Scala (Cats & Shapeless) with Query DSL, pure FSM, Apache Spark (RDD/SQL/Streaming), Akka Streams, Cassandra, Phantom, Infinispan caching, Java 8 Streams, SLF4J/Log4j logging, and seamless cross-engine bridges (solo project by Vitalii Honta, published under his university's `itkpi` org).

@@ -57,9 +57,9 @@
 - id: scala-ql
   slug: scala-ql
   name: ScalaQL
-  shortDescription: Type-safe Scala query DSL for working with collections, CSV, JSON, and Excel files.
+  shortDescription: Type-safe Scala 2 & 3 query DSL for collections, CSV, JSON, Excel, and HTML reports.
   description: >-
-    Type-safe Scala DSL for querying in-memory collections and structured files like CSV, JSON, and Excel. Archived open-source library.
+    Type-safe Scala 2 & 3 query DSL inspired by Trembita’s Query DSL, separating composable queries (joins, aggregations, macro-powered rollup/cube/grouping sets, window functions, describe) from data sources and sinks (collections, CSV, JSON, Excel, and HTML reports). Archived open-source library.
   category: Open source
   status: archived
   featured: false
@@ -76,9 +76,9 @@
 - id: cakeless
   slug: cakeless
   name: Cakeless
-  shortDescription: Compile-time macro dependency injection library wiring cake traits, constructors, tagged types, and lifecycle hooks into ZIO and ZManaged.
+  shortDescription: Early ZIO compile-time macro DI experiment that predated ZLayer and zio-magic (now obsolete).
   description: >-
-    Archived Scala compile-time dependency injection library using scala-reflect macros to wire cake-pattern traits, constructor-injected services, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments. Built solo by Vitalii Honta and published under his university’s itkpi GitHub organization; presented at ScalaUA 2019.
+    Early Scala experiment around early ZIO that predated ZLayer and zio-magic, making the library obsolete today. Used scala-reflect macros to wire cake-pattern traits, constructor-injected services, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments. Built solo by Vitalii Honta and published under his university’s itkpi GitHub organization; presented at ScalaUA 2019.
   category: Open source
   status: archived
   featured: false
