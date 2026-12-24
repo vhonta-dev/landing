@@ -9,7 +9,7 @@
   "url" $siteUrl
   "description" site.Params.description
   "logo" $logoUrl
-  "sameAs" (slice site.Params.orgGithub site.Params.github)
+  "sameAs" (slice site.Params.orgGithub)
   "founder" (dict "@id" (printf "%svitalii/#person" $siteUrl))
 -}}
 {{- $vitalii := dict
@@ -56,6 +56,22 @@
     "mainEntity" (dict "@id" (printf "%svitalii/#person" $siteUrl))
   -}}
   {{- $graph = slice $org $vitalii $profile -}}
+  {{- range hugo.Data.projects -}}
+    {{- if .packageUrl -}}
+      {{- $pkgCode := dict
+        "@type" "SoftwareSourceCode"
+        "@id" (printf "%sprojects/%s/#software" $siteUrl .slug)
+        "name" .name
+        "url" (printf "%sprojects/%s/" $siteUrl .slug)
+        "description" .shortDescription
+        "codeRepository" .repoUrl
+        "programmingLanguage" "Scala"
+        "sameAs" (slice .packageUrl)
+        "author" (dict "@id" (printf "%svitalii/#person" $siteUrl))
+      -}}
+      {{- $graph = $graph | append $pkgCode -}}
+    {{- end -}}
+  {{- end -}}
 {{- else if and (eq .Section "projects") .IsPage -}}
   {{- $pid := .Params.projectId | default .File.ContentBaseName -}}
   {{- $project := dict -}}
@@ -66,6 +82,7 @@
   {{- end -}}
   {{- $code := dict
     "@type" "SoftwareSourceCode"
+    "@id" (printf "%s#software" .Permalink)
     "name" .Title
     "url" .Permalink
     "description" (.Description | default $project.description | default site.Params.description)
@@ -73,6 +90,9 @@
     "programmingLanguage" "Scala"
     "author" (dict "@id" (printf "%svitalii/#person" $siteUrl))
   -}}
+  {{- with $project.packageUrl -}}
+    {{- $code = merge $code (dict "sameAs" (slice .)) -}}
+  {{- end -}}
   {{- $crumbs := dict
     "@type" "BreadcrumbList"
     "itemListElement" (slice

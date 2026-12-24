@@ -51,6 +51,7 @@
   websiteUrl: https://zio-temporal.vhonta.dev/
   websiteLabel: Documentation
   repoUrl: https://github.com/vitaliihonta/zio-temporal
+  packageUrl: https://mvnrepository.com/artifact/dev.vhonta/zio-temporal-core
   detailPath: /projects/zio-temporal/
 
 - id: scala-ql
@@ -69,6 +70,7 @@
   websiteUrl: https://scala-ql.vhonta.dev/
   websiteLabel: Documentation
   repoUrl: https://github.com/vitaliihonta/scala-ql
+  packageUrl: https://mvnrepository.com/artifact/dev.vhonta/scala-ql
   detailPath: /projects/scala-ql/
 
 - id: trembita

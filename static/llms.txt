@@ -6,6 +6,7 @@
 
 - **Uchiva** (Product · Active · Internal testing): Open-source table tennis scoring, match history, and competition tracking across iPhone, Apple Watch, Android, Wear OS, and web.
   - Overview: https://uchiva.vhonta.dev/about
+  - Agent overview (llms.txt): https://uchiva.vhonta.dev/llms.txt
   - App sign-in: https://uchiva.vhonta.dev/
   - Repository: https://github.com/vhonta-dev/uchiva
   - Internal testing access: Sign in with Google or Apple at https://uchiva.vhonta.dev/ and email Vitalii at `info@vhonta.dev` to request a seat.
@@ -18,10 +19,12 @@
   - Overview: https://vhonta.dev/projects/zio-temporal/
   - Docs: https://zio-temporal.vhonta.dev/
   - Repository: https://github.com/vitaliihonta/zio-temporal
+  - Packages (Maven Central): https://mvnrepository.com/artifact/dev.vhonta/zio-temporal-core
 - **ScalaQL**: Type-safe Scala query DSL for collections, CSV, JSON, and Excel files.
   - Overview: https://vhonta.dev/projects/scala-ql/
   - Docs: https://scala-ql.vhonta.dev/
   - Repository: https://github.com/vitaliihonta/scala-ql
+  - Packages (Maven Central): https://mvnrepository.com/artifact/dev.vhonta/scala-ql
 - **Trembita**: Functional data-pipelining library for Scala built with Cats.
   - Overview: https://vhonta.dev/projects/trembita/
   - Repository: https://github.com/itkpi/trembita

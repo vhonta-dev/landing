@@ -7,4 +7,5 @@ personId: "vitalii"
 aliases:
   - /about/
   - /about/about/
+lastmod: 2026-12-24
 ---
