@@ -1,6 +1,13 @@
 {{ define "main" }}
 {{- $project := index (where hugo.Data.projects "id" .Params.projectId) 0 -}}
-{{- $hasSchematic := in (slice "zio-temporal" "scala-ql" "trembita") $project.id -}}
+{{- $hasSchematic := in (slice "zio-temporal" "scala-ql" "cakeless" "trembita") $project.id -}}
+{{- $svgDimsMap := dict
+  "zio-temporal" (dict "w" 280 "h" 92)
+  "scala-ql" (dict "w" 280 "h" 92)
+  "cakeless" (dict "w" 420 "h" 156)
+  "trembita" (dict "w" 420 "h" 156)
+-}}
+{{- $svgDims := index $svgDimsMap $project.id | default (dict "w" 280 "h" 92) -}}
 {{- $relatedArticles := slice -}}
 {{- range hugo.Data.knowledge.articles -}}
   {{- if in .projectIds $project.id -}}
@@ -41,8 +48,8 @@
     <img
       src="{{ printf "images/plates/%s-schematic.svg" $project.id | relURL }}"
       alt="{{ $project.name }} architecture diagram"
-      width="280"
-      height="92"
+      width="{{ $svgDims.w }}"
+      height="{{ $svgDims.h }}"
     >
     <figcaption>{{ $project.name }} architecture diagram</figcaption>
   </figure>

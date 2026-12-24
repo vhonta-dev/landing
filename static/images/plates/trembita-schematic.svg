@@ -1,25 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 92" width="280" height="92" role="img" aria-label="Trembita functional data pipeline schematic">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" width="420" height="156" role="img" aria-label="Trembita architecture diagram: data sources including Scala Iterable, Java 8 Streams, Cassandra, and Phantom flowing through the Cats and Shapeless DataPipeline kernel with Query DSL, pure FSM, and SLF4J or Log4j logging into Apache Spark, Akka Streams, and Infinispan caching with seamless bridges">
   <defs>
-    <marker id="arr-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="arr-tr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M1 1.2 L6.8 4 L1 6.8" fill="none" stroke="#0149AC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <circle cx="30" cy="46" r="15" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.35"/>
-  <text x="30" y="49" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#111C2E" text-anchor="middle">F[A]</text>
 
-  <path d="M45 46 C64 46 66 24 88 24" fill="none" stroke="#0149AC" stroke-width="1.2" marker-end="url(#arr-r)"/>
-  <path d="M45 46 C64 46 66 68 88 68" fill="none" stroke="#0149AC" stroke-width="1.2" marker-end="url(#arr-r)"/>
+  <!-- Left column: Data Sources & Stores -->
+  <rect x="8" y="8" width="102" height="140" rx="12" fill="#E7EEF8" fill-opacity="0.58" stroke="#0149AC" stroke-width="1.15" stroke-dasharray="4 3"/>
+  <text x="59" y="22" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.2" font-weight="500" fill="#0149AC" text-anchor="middle">DATA SOURCES</text>
 
-  <rect x="90" y="12" width="76" height="24" rx="9" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.25"/>
-  <text x="128" y="27" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#111C2E" text-anchor="middle">map / filter</text>
+  <rect x="15" y="29" width="88" height="22" rx="6" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="59" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.8" fill="#111C2E" text-anchor="middle">Scala Iterable</text>
 
-  <rect x="90" y="56" width="76" height="24" rx="9" fill="#FCF6AE" fill-opacity="0.65" stroke="#0149AC" stroke-width="1.25"/>
-  <text x="128" y="71" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#111C2E" text-anchor="middle">group / fold</text>
+  <rect x="15" y="57" width="88" height="22" rx="6" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="59" y="71" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.8" fill="#111C2E" text-anchor="middle">Java 8 Streams</text>
 
-  <path d="M166 24 C192 24 194 46 218 46" fill="none" stroke="#0149AC" stroke-width="1.2" marker-end="url(#arr-r)"/>
-  <path d="M166 68 C192 68 194 46 218 46" fill="none" stroke="#0149AC" stroke-width="1.2" marker-end="url(#arr-r)"/>
+  <rect x="15" y="85" width="88" height="22" rx="6" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="59" y="99" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.8" fill="#111C2E" text-anchor="middle">Cassandra</text>
 
-  <circle cx="240" cy="46" r="18" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.45"/>
-  <circle cx="240" cy="46" r="13" fill="none" stroke="#B8CCE8" stroke-width="0.9"/>
-  <text x="240" y="49" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="500" fill="#0149AC" text-anchor="middle">F[B]</text>
+  <rect x="15" y="113" width="88" height="22" rx="6" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="59" y="127" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.8" fill="#111C2E" text-anchor="middle">Phantom DSL</text>
+
+  <!-- Arrow Sources -> Kernel -->
+  <line x1="110" y1="78" x2="128" y2="78" stroke="#0149AC" stroke-width="1.25" marker-end="url(#arr-tr)"/>
+
+  <!-- Center column: trembita-kernel -->
+  <rect x="130" y="8" width="138" height="140" rx="12" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.35"/>
+  <rect x="138" y="16" width="122" height="29" rx="7" fill="#FCF6AE" fill-opacity="0.72" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="199" y="29" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.2" font-weight="600" fill="#111C2E" text-anchor="middle">DataPipeline[F,A,E]</text>
+  <text x="199" y="40" font-family="JetBrains Mono, ui-monospace, monospace" font-size="6.9" fill="#0149AC" text-anchor="middle">Cats · Shapeless</text>
+
+  <rect x="138" y="52" width="58" height="24" rx="6" fill="#E7EEF8" fill-opacity="0.7" stroke="#4F7CC0" stroke-width="0.95"/>
+  <text x="167" y="67" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.4" fill="#111C2E" text-anchor="middle">Query DSL</text>
+
+  <rect x="202" y="52" width="58" height="24" rx="6" fill="#E7EEF8" fill-opacity="0.7" stroke="#4F7CC0" stroke-width="0.95"/>
+  <text x="231" y="67" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.4" fill="#111C2E" text-anchor="middle">Pure FSM</text>
+
+  <rect x="138" y="82" width="58" height="24" rx="6" fill="#E7EEF8" fill-opacity="0.7" stroke="#4F7CC0" stroke-width="0.95"/>
+  <text x="167" y="97" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.4" fill="#111C2E" text-anchor="middle">Seq / Par</text>
+
+  <rect x="202" y="82" width="58" height="24" rx="6" fill="#E7EEF8" fill-opacity="0.7" stroke="#4F7CC0" stroke-width="0.95"/>
+  <text x="231" y="97" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.4" fill="#111C2E" text-anchor="middle">Lazy Eval</text>
+
+  <rect x="138" y="114" width="122" height="24" rx="6" fill="#F4F7FB" stroke="#B8CCE8" stroke-width="1"/>
+  <text x="199" y="129" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.2" fill="#4F7CC0" text-anchor="middle">SLF4J · Log4j logging</text>
+
+  <!-- Arrow Kernel -> Runtimes -->
+  <line x1="268" y1="78" x2="286" y2="78" stroke="#0149AC" stroke-width="1.25" marker-end="url(#arr-tr)"/>
+
+  <!-- Right column: Execution Engines, Caching & Seamless Bridges -->
+  <rect x="288" y="8" width="124" height="140" rx="12" fill="#E7EEF8" fill-opacity="0.58" stroke="#0149AC" stroke-width="1.15" stroke-dasharray="4 3"/>
+  <text x="350" y="22" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.2" font-weight="500" fill="#0149AC" text-anchor="middle">ENGINES &amp; CACHE</text>
+
+  <rect x="302" y="29" width="102" height="31" rx="7" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="353" y="42" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" font-weight="500" fill="#111C2E" text-anchor="middle">Apache Spark</text>
+  <text x="353" y="54" font-family="JetBrains Mono, ui-monospace, monospace" font-size="6.8" fill="#4F7CC0" text-anchor="middle">RDD · SQL · Stream</text>
+
+  <rect x="302" y="66" width="102" height="24" rx="7" fill="#F4F7FB" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="353" y="81" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" font-weight="500" fill="#111C2E" text-anchor="middle">Akka Streams</text>
+
+  <rect x="302" y="96" width="102" height="28" rx="7" fill="#FCF6AE" fill-opacity="0.65" stroke="#0149AC" stroke-width="1.15"/>
+  <text x="353" y="108" font-family="JetBrains Mono, ui-monospace, monospace" font-size="7.8" font-weight="500" fill="#111C2E" text-anchor="middle">Infinispan</text>
+  <text x="353" y="119" font-family="JetBrains Mono, ui-monospace, monospace" font-size="6.6" fill="#0149AC" text-anchor="middle">1-line caching</text>
+
+  <!-- Seamless bridge rail linking Akka <-> Spark & Akka <-> Infinispan -->
+  <path d="M302 45 H294 V110 H302 M294 78 H302" fill="none" stroke="#0149AC" stroke-width="1.15"/>
+  <circle cx="294" cy="78" r="2.2" fill="#0149AC"/>
+
+  <text x="350" y="139" font-family="JetBrains Mono, ui-monospace, monospace" font-size="6.5" fill="#0149AC" text-anchor="middle">seamless Akka ↔ Spark/Cache</text>
 </svg>

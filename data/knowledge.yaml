@@ -97,7 +97,8 @@ talks:
     url: https://youtu.be/QSAQffmRPXA
     personIds:
       - vitalii
-    projectIds: []
+    projectIds:
+      - cakeless
 
   - id: scalaua-2018
     year: 2018

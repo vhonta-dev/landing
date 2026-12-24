@@ -80,7 +80,7 @@
       <p class="section-lead">Earlier Scala libraries by Vitalii, kept here for reference.</p>
     </div>
   </div>
-  <div class="project-grid">
+  <div class="project-grid project-grid--two">
     {{- range $archivedProjects }}
       {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
     {{- end }}

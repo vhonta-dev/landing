@@ -705,7 +705,7 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
   background: #e9f0f9;
   border: 1px solid var(--rule);
   border-radius: var(--radius-inner);
-  height: 9.25rem;
+  height: 10.5rem;
   margin-bottom: 0.35rem;
   display: flex;
   align-items: center;
@@ -721,7 +721,7 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
   border: 1px solid var(--rule);
   border-radius: var(--radius-inner);
   padding: 0.75rem;
-  height: 9.25rem;
+  height: 10.5rem;
   margin-bottom: 0.35rem;
   display: flex;
   align-items: center;
@@ -729,8 +729,8 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
 }
 .project-card__schematic img {
   width: auto;
-  max-width: 16.5rem;
-  max-height: 5.5rem;
+  max-width: 100%;
+  max-height: 9rem;
   height: auto;
   object-fit: contain;
 }
@@ -971,7 +971,7 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
   gap: 0.75rem;
   box-shadow: var(--shadow-soft);
 }
-.detail-schematic img { width: min(100%, 24rem); height: auto; }
+.detail-schematic img { width: min(100%, 34rem); height: auto; }
 .detail-schematic figcaption {
   font-family: var(--font-mono);
   font-size: 0.8rem;

@@ -102,7 +102,7 @@ components:
 
 `vhonta.dev` presents an independent software lab through calm, rounded, cool-tinted editorial surfaces anchored directly to the VH emblem's deep cobalt (`#0149ac`) and pale butter-yellow (`#fcf6ae`). Rather than floating stark `#ffffff` boxes on beige or dark-mode neon cards, the page rests on soft slate-stone paper (`#e7edf5`) with subtly lifted alabaster-blue plates (`#f4f7fb`), pill-shaped navigation and controls, generously rounded photography and product captures, and cobalt technical schematics.
 
-Visual richness comes from real artifacts: a composed physical iPhone + Apple Watch frame displaying authentic Uchiva iOS/watchOS screenshots taken directly from the Uchiva repository, real portraits of the people behind the lab, and clean vector architecture schematics for the shared open-source infrastructure (`vhonta-dev/infra`) and archived Scala libraries (`ZIO Temporal`, `ScalaQL`, `Trembita`).
+Visual richness comes from real artifacts: a composed physical iPhone + Apple Watch frame displaying authentic Uchiva iOS/watchOS screenshots taken directly from the Uchiva repository, real portraits of the people behind the lab, and clean vector architecture schematics for the shared open-source infrastructure (`vhonta-dev/infra`) and archived Scala libraries (`ZIO Temporal`, `ScalaQL`, `Cakeless`, `Trembita`).
 
 **Key Characteristics:**
 - No pure `#ffffff` glare anywhere; surfaces step gently from `#e7edf5` (paper) to `#f4f7fb` (plate) to `#ebf0f8` (inset).
@@ -155,7 +155,7 @@ Content sits inside a centered `.shell` container capped at `72rem` (`1152px`) w
 
 - **Homepage Opening Spread:** Asymmetric `0.88fr / 1.12fr` two-column grid placing the thesis and CTAs beside the composed Uchiva iPhone + Apple Watch plate.
 - **Shared Infrastructure Band:** Full-width horizontal band with a `1fr / 1.08fr` rounded plate pairing the `vhonta-dev/infra` summary (private cluster for vhonta.dev apps, open-source Terraform/runbooks/specs on GitHub) with its architecture diagram.
-- **Open Source Band:** Full-width horizontal 3-column card grid showcasing archived Scala libraries (`ZIO Temporal`, `ScalaQL`, `Trembita`) with uniform schematic trays.
+- **Open Source Band:** Full-width horizontal 2-column (2×2) card grid showcasing archived Scala libraries (`ZIO Temporal`, `ScalaQL`, `Cakeless`, `Trembita`) with uniform schematic trays.
 - **People Band:** Full-width horizontal 3-column card strip displaying Vitalii, Zoriana, and Illia with rounded portraits and roles.
 - **Responsive Breakpoints:** `62rem` (`992px`) collapses multi-column spreads to single-column and 3-column grids to 2-column; `48rem` (`768px`) collapses contact cards; `38rem` (`608px`) stacks timelines, entry dates, project grids, and people strips cleanly at mobile widths.
 
@@ -182,7 +182,7 @@ Every major element uses generous, consistent corner rounding:
 - **Primary & Secondary Buttons:** Pill-shaped (`999px`, `0.68rem 1.35rem` padding). Primary fills `#0149ac` with `#f4f7fb` text and shifts to `#013784` with `#fcf6ae` text on hover. Secondary uses `#f4f7fb` with a `#b2c2da` border, shifting to `#d8e5fa` and `#0149ac` on hover. All controls show a `2px solid #0149ac` (`3px` offset) `:focus-visible` ring.
 - **Real Product Media Plate (`.monograph-plate`):** Rounded `20px` `#f4f7fb` mount (`0.8rem` padding) holding the composed physical iPhone + Apple Watch image (`assets/images/uchiva/uchiva-apple-devices.png`) built from authentic Uchiva screenshots, clipped to `14px` inside a `1px solid #c9d4e4` border, paired with a monospace caption below.
 - **Shared Infrastructure Plate (`.infra-plate`):** Rounded `20px` `#f4f7fb` horizontal spread combining an `Open source` butter-yellow pill, concise technical summary, GitHub/specs actions, and a `#ebf0f8` inset tray (`14px` radius) displaying the `infra-schematic.svg` diagram.
-- **Project Cards (`.project-card`):** Rounded `20px` `#f4f7fb` cards with a uniform `9.25rem` top visual well (`14px` radius, `#ebf0f8`) displaying either the composed Uchiva devices image or cobalt vector schematics, followed by a plain monospace metadata line, title, short summary, and clean link list.
+- **Project Cards (`.project-card`):** Rounded `20px` `#f4f7fb` cards with a uniform `10.5rem` top visual well (`14px` radius, `#ebf0f8`) displaying either the composed Uchiva devices image or cobalt vector schematics, followed by a plain monospace metadata line, title, short summary, and clean link list.
 
 ## Do's and Don'ts
 

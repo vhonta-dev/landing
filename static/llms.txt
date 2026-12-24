@@ -25,7 +25,10 @@
   - Docs: https://scala-ql.vhonta.dev/
   - Repository: https://github.com/vitaliihonta/scala-ql
   - Packages (Maven Central): https://mvnrepository.com/artifact/dev.vhonta/scala-ql
-- **Trembita**: Functional data-pipelining library for Scala built with Cats.
+- **Cakeless**: Compile-time macro dependency injection library for Scala wiring cake traits, constructors, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments (solo project by Vitalii Honta, published under his university's `itkpi` org).
+  - Overview: https://vhonta.dev/projects/cakeless/
+  - Repository: https://github.com/itkpi/cakeless
+- **Trembita**: Functional data-pipelining library for Scala (Cats & Shapeless) with Query DSL, pure FSM, Apache Spark (RDD/SQL/Streaming), Akka Streams, Cassandra, Phantom, Infinispan caching, Java 8 Streams, SLF4J/Log4j logging, and seamless cross-engine bridges (solo project by Vitalii Honta, published under his university's `itkpi` org).
   - Overview: https://vhonta.dev/projects/trembita/
   - Repository: https://github.com/itkpi/trembita
 

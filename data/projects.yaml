@@ -73,17 +73,33 @@
   packageUrl: https://mvnrepository.com/artifact/dev.vhonta/scala-ql
   detailPath: /projects/scala-ql/
 
-- id: trembita
-  slug: trembita
-  name: Trembita
-  shortDescription: Functional data-pipelining library for Scala built with Cats early in Vitalii’s career.
+- id: cakeless
+  slug: cakeless
+  name: Cakeless
+  shortDescription: Compile-time macro dependency injection library wiring cake traits, constructors, tagged types, and lifecycle hooks into ZIO and ZManaged.
   description: >-
-    Archived Scala data-pipelining library created with IT KPI using Cats. Presented at ScalaUA 2018 and covered in an early Medium series.
+    Archived Scala compile-time dependency injection library using scala-reflect macros to wire cake-pattern traits, constructor-injected services, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments. Built solo by Vitalii Honta and published under his university’s itkpi GitHub organization; presented at ScalaUA 2019.
   category: Open source
   status: archived
   featured: false
   order: 5
-  attribution: Vitalii Honta / IT KPI
+  attribution: Vitalii Honta
+  personIds:
+    - vitalii
+  repoUrl: https://github.com/itkpi/cakeless
+  detailPath: /projects/cakeless/
+
+- id: trembita
+  slug: trembita
+  name: Trembita
+  shortDescription: Functional data-pipelining library for Scala (Cats & Shapeless) with Spark, Akka Streams, Cassandra, Phantom, Infinispan, and Java 8 Streams integrations.
+  description: >-
+    Archived Scala data-pipelining library built on Cats and Shapeless with a typed Query DSL, pure FSM transformations, and integrations for Apache Spark (RDD, SQL, Streaming), Akka Streams, Cassandra, Phantom, Infinispan caching, Java 8 Streams, and seamless cross-engine bridges. Built solo by Vitalii Honta early in his career and published under his university’s itkpi GitHub organization; presented at ScalaUA 2018.
+  category: Open source
+  status: archived
+  featured: false
+  order: 6
+  attribution: Vitalii Honta
   personIds:
     - vitalii
   repoUrl: https://github.com/itkpi/trembita
