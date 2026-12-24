@@ -5,9 +5,18 @@
   "infra" "images/plates/infra-schematic.svg"
   "zio-temporal" "images/plates/zio-temporal-schematic.svg"
   "scala-ql" "images/plates/scala-ql-schematic.svg"
+  "cakeless" "images/plates/cakeless-schematic.svg"
   "trembita" "images/plates/trembita-schematic.svg"
 -}}
+{{- $svgDimsMap := dict
+  "infra" (dict "w" 420 "h" 132)
+  "zio-temporal" (dict "w" 280 "h" 92)
+  "scala-ql" (dict "w" 420 "h" 156)
+  "cakeless" (dict "w" 420 "h" 156)
+  "trembita" (dict "w" 420 "h" 156)
+-}}
 {{- $svgPlateSrc := index $svgPlateMap $project.id -}}
+{{- $svgDims := index $svgDimsMap $project.id | default (dict "w" 280 "h" 92) -}}
 {{- $uchivaShot := resources.Get "images/uchiva/uchiva-apple-devices.png" -}}
 <article class="project-card{{ if $featured }} project-card--featured{{ end }}{{ if eq $project.status "archived" }} project-card--archived{{ end }}">
   {{- if and (eq $project.id "uchiva") $uchivaShot }}
@@ -25,8 +34,8 @@
       <img
         src="{{ $svgPlateSrc | relURL }}"
         alt="{{ $project.name }} diagram"
-        width="280"
-        height="92"
+        width="{{ $svgDims.w }}"
+        height="{{ $svgDims.h }}"
         loading="lazy"
       >
     </div>

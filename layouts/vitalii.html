@@ -81,7 +81,7 @@
   </div>
   {{- end }}
   {{- if gt (len $archivedPersonProjects) 0 }}
-  <div class="project-grid" style="margin-top: 1.25rem;">
+  <div class="project-grid project-grid--two" style="margin-top: 1.25rem;">
     {{- range $archivedPersonProjects }}
       {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" true) }}
     {{- end }}

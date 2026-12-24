@@ -68,7 +68,7 @@
     </div>
     <a href="{{ "projects/#open-source" | relURL }}">Full catalog →</a>
   </div>
-  <div class="project-grid">
+  <div class="project-grid project-grid--two">
     {{- range $archiveProjects }}
       {{ partial "project-card.html" (dict "project" . "featured" false "showStatus" false) }}
     {{- end }}
