@@ -30,6 +30,9 @@
           {{- if .websiteUrl }}
             <li><a class="button button--primary" href="{{ .websiteUrl }}" rel="noopener">{{ .websiteLabel | default "Visit website" }}</a></li>
           {{- end }}
+          {{- with .appStoreUrl }}
+            <li><a class="text-action" href="{{ . }}" rel="noopener">Download on the App Store</a></li>
+          {{- end }}
           {{- if .repoUrl }}
             <li><a class="text-action" href="{{ .repoUrl }}" rel="noopener">GitHub</a></li>
           {{- end }}

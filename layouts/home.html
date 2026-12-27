@@ -12,6 +12,9 @@
     <div class="hero-actions">
       {{- with $uchiva }}
         <a class="button button--primary" href="{{ .websiteUrl }}" rel="noopener">{{ .websiteLabel | default "Visit Uchiva" }}</a>
+        {{- with .appStoreUrl }}
+          <a class="text-action" href="{{ . }}" rel="noopener">Download on the App Store</a>
+        {{- end }}
       {{- else }}
         <a class="button button--primary" href="{{ "projects/" | relURL }}">See projects</a>
       {{- end }}

@@ -4,12 +4,13 @@
 
 ## Active Work
 
-- **Uchiva** (Product · Active · Internal testing): Open-source table tennis scoring, match history, and competition tracking across iPhone, Apple Watch, Android, Wear OS, and web.
+- **Uchiva** (Product · Active): Open-source table tennis scoring, match history, and competition tracking across iPhone, Apple Watch, Android, Wear OS, and web.
   - Overview: https://uchiva.vhonta.dev/about
   - Agent overview (llms.txt): https://uchiva.vhonta.dev/llms.txt
   - App sign-in: https://uchiva.vhonta.dev/
+  - App Store (iPhone and Apple Watch): https://apps.apple.com/gb/app/uchiva/id6848638737
   - Repository: https://github.com/vhonta-dev/uchiva
-  - Internal testing access: Sign in with Google or Apple at https://uchiva.vhonta.dev/ and email Vitalii at `info@vhonta.dev` to request a seat.
+  - Account approval: Sign in with Google or Apple and email Vitalii at `info@vhonta.dev` to request approval.
 - **Shared Infrastructure** (Infrastructure · Active): Open-source Terraform and GitOps setup (K3s, Argo CD, Cloud SQL PostgreSQL) on Google Cloud in Warsaw (`europe-central2`). Only vhonta.dev projects run on the cluster; the Terraform config, runbooks, and OpenSpec documentation are open source.
   - Repository: https://github.com/vhonta-dev/infra
 
