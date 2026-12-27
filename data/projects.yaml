@@ -18,6 +18,7 @@
     - zoriana
   websiteUrl: https://uchiva.vhonta.dev/about
   websiteLabel: Visit Uchiva
+  appStoreUrl: https://apps.apple.com/gb/app/uchiva/id6848638737
   repoUrl: https://github.com/vhonta-dev/uchiva
 
 - id: infra
