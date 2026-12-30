@@ -10,6 +10,7 @@
   {{- $href = $article.externalUrl -}}
   {{- $isExternal = true -}}
 {{- end -}}
+{{- if $href -}}
 <li>
   <div>
     <a href="{{ $href }}"{{ if $isExternal }} rel="noopener"{{ end }}>{{ $article.title }}</a>
@@ -38,3 +39,4 @@
   </div>
   <span class="entry-date">{{ $article.displayDate }}</span>
 </li>
+{{- end -}}

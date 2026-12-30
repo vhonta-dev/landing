@@ -2,6 +2,17 @@
 # Items link to people via personIds and to projects via projectIds.
 
 articles:
+  - id: how-a-single-table-tennis-point-became-a-distributed-systems-problem
+    title: How a Single Table Tennis Point Became a Distributed Systems Problem
+    displayDate: Draft
+    pageRef: posts/how-a-single-table-tennis-point-became-a-distributed-systems-problem
+    description: Engineering lessons from Uchiva on responsive watch scoring, safe retries, and keeping a shared score correct.
+    featured: false
+    personIds:
+      - vitalii
+    projectIds:
+      - uchiva
+
   - id: workflows-activities
     title: Working with Workflows and Activities
     date: "2023-10-02"
