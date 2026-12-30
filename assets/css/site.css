@@ -774,6 +774,14 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
   object-fit: contain;
 }
 .project-card h3 { font-size: 1.22rem; }
+.project-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.project-mark { flex: none; }
+.project-card .project-mark { width: 2rem; }
+.project-detail-header .project-mark { width: 1.25em; }
 .project-card h3 a { color: var(--ink); text-decoration: none; }
 .project-card h3 a:hover { color: var(--cobalt); text-decoration: underline; }
 .project-card > p:not(.project-meta-line) {

@@ -39,6 +39,7 @@
 - id: zio-temporal
   slug: zio-temporal
   name: ZIO Temporal
+  mark: images/projects/zio-temporal.svg
   shortDescription: Scala and ZIO SDK for writing Temporal workflows and activities with compile-time type safety.
   description: >-
     Open-source Scala SDK wrapping Temporal with ZIO for typed workflow and activity definitions, serialization, and ZIO interop. No longer actively maintained.
@@ -58,6 +59,7 @@
 - id: scala-ql
   slug: scala-ql
   name: ScalaQL
+  mark: images/projects/scala-ql.svg
   shortDescription: Type-safe Scala 2 & 3 query DSL for collections, CSV, JSON, Excel, and HTML reports.
   description: >-
     Type-safe Scala 2 & 3 query DSL inspired by Trembita’s Query DSL, separating composable queries (joins, aggregations, macro-powered rollup/cube/grouping sets, window functions, describe) from data sources and sinks (collections, CSV, JSON, Excel, and HTML reports). Archived open-source library.
@@ -77,6 +79,7 @@
 - id: cakeless
   slug: cakeless
   name: Cakeless
+  mark: images/projects/cakeless.svg
   shortDescription: Early ZIO compile-time macro DI experiment that predated ZLayer and zio-magic (now obsolete).
   description: >-
     Early Scala experiment around early ZIO that predated ZLayer and zio-magic, making the library obsolete today. Used scala-reflect macros to wire cake-pattern traits, constructor-injected services, supertagged types, and effectful lifecycle hooks into ZIO, ZManaged, and custom ZEnvLike environments. Built solo by Vitalii Honta and published under his university’s itkpi GitHub organization; presented at ScalaUA 2019.
@@ -93,6 +96,7 @@
 - id: trembita
   slug: trembita
   name: Trembita
+  mark: images/projects/trembita.svg
   shortDescription: Functional data-pipelining library for Scala (Cats & Shapeless) with Spark, Akka Streams, Cassandra, Phantom, Infinispan, and Java 8 Streams integrations.
   description: >-
     Archived Scala data-pipelining library built on Cats and Shapeless with a typed Query DSL, pure FSM transformations, and integrations for Apache Spark (RDD, SQL, Streaming), Akka Streams, Cassandra, Phantom, Infinispan caching, Java 8 Streams, and seamless cross-engine bridges. Built solo by Vitalii Honta early in his career and published under his university’s itkpi GitHub organization; presented at ScalaUA 2018.

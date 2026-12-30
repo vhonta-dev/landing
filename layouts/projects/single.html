@@ -31,7 +31,7 @@
       <span>·</span>
       <span>{{ $project.attribution }}</span>
     </p>
-    <h1>{{ $project.name }}</h1>
+    <h1 class="project-title">{{ partial "project-mark.html" $project }}{{ $project.name }}</h1>
     <p class="lead">{{ $project.description }}</p>
     <ul class="card-links" aria-label="{{ $project.name }} links">
       {{- if $project.websiteUrl }}
