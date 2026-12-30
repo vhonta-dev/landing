@@ -7,6 +7,8 @@ tags: ["Uchiva", "Distributed Systems", "Engineering"]
 
 Uchiva is a free, open-source table tennis scorekeeper for watches, phones, and browsers. Apple Watch sends points through its paired iPhone using Watch Connectivity. Wear OS uses the Wear OS Data Layer to reach its paired Android phone. The signed-in phone sends the point to a shared NestJS API, which saves the score and game history in PostgreSQL. [Uchiva repository][repo] · [Scoring architecture][architecture]
 
+{{< figure class="detail-schematic" src="uchiva-runtime-schematic.svg" width="420" height="252" alt="Apple Watch sends points via iPhone and Wear OS via Android. Their phones use the NestJS API, which saves the score and history to PostgreSQL. PostgreSQL notifies the API after a commit. The web dashboard receives SSE hints and reads saved snapshots over HTTP." >}}
+
 ## What happens when you tap
 
 At 10–9, one more point for the player ahead wins a game to 11. The watch can show 11–9 and vibrate as soon as it queues the tap. The win celebration waits for the server to confirm the result. If the reply goes missing after the save, the watch can retry the same action ID and get back the saved score. [Game rules][rules] · [Watch scoreboard requirements][watch-spec] · [Point retry handling][point-service]
@@ -25,6 +27,8 @@ Terraform in `vhonta-dev/infra` provisions the shared Google Cloud platform in W
 
 ### From a source commit to a deployment
 
+{{< figure class="detail-schematic" src="uchiva-deployment-schematic.svg" width="420" height="188" alt="GitHub Actions builds and tests the image from Uchiva main and publishes it to Artifact Registry. The workflow opens an infrastructure pull request pinned to the digest. After merge, Argo CD reconciles the K3s deployment, which pulls that image." >}}
+
 1. **Build.** When a backend or web change lands on `main`, GitHub Actions tests the code, builds and smoke-tests the container, then publishes it to Artifact Registry.
 2. **Promote.** The workflow opens an infrastructure PR pinning the image digest and source commit for the application and its background workloads.
 3. **Deploy.** Once that PR merges, Argo CD reconciles the Kubernetes manifests on K3s. Schema changes run as a separate migration job under the migration role. [Publish workflow][publish-workflow] · [Example promotion PR][image-promotion] · [Argo CD configuration][argocd-source] · [Migration runbook][onboarding-runbook]
@@ -36,6 +40,8 @@ OpenSpec is an open-source workflow for specifying changes with coding agents. T
 `openspec init` sets up workflows for the tools you select. OpenSpec supports Codex, Google Antigravity, Claude Code, Cursor, Gemini CLI, GitHub Copilot, and others. We used Codex for some changes and Antigravity for others. Both can work from the same files in Git. [Supported tools][openspec-tools]
 
 Uchiva keeps product requirements in its own repo. My proposal for hold-to-undo on Wear OS and its implementation live there. I register a local checkout of `vhonta-dev/specs` as a shared OpenSpec store for changes that span application and infrastructure. [Wear OS proposal][wear-undo-proposal] · [Wear OS implementation][wear-undo-implementation] · [Shared spec workflow][shared-spec-workflow]
+
+{{< figure class="detail-schematic" src="uchiva-openspec-schematic.svg" width="420" height="230" alt="Uchiva keeps app specs in its repository and platform specs in a shared store. An OpenSpec change folder records the proposal, spec changes, design, and tasks. The coding agent implements the change. Review and tests verify it before accepted specs are synced and the change is archived." >}}
 
 ### One request to save the point and return the score
 

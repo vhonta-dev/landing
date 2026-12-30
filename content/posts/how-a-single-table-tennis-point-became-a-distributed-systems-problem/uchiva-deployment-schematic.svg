@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 188" width="420" height="188" role="img" aria-labelledby="deploy-title deploy-desc">
+  <title id="deploy-title">From a Uchiva commit to K3s</title>
+  <desc id="deploy-desc">GitHub Actions builds and checks the image from Uchiva main, then publishes it to Artifact Registry. The workflow opens an infrastructure pull request with the image digest. After merge, Argo CD reconciles the K3s deployment, which pulls the pinned image.</desc>
+  <defs>
+    <marker id="deploy-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.2 L6.8 4 L1 6.8" fill="none" stroke="#0149AC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g stroke="#0149AC" stroke-width="1.35">
+    <rect x="10" y="12" width="114" height="55" rx="10" fill="#F4F7FB"/>
+    <rect x="153" y="12" width="114" height="55" rx="10" fill="#F4F7FB"/>
+    <rect x="296" y="12" width="114" height="55" rx="10" fill="#F4F7FB"/>
+    <rect x="10" y="123" width="114" height="55" rx="10" fill="#FCF6AE" fill-opacity="0.65"/>
+    <rect x="153" y="123" width="114" height="55" rx="10" fill="#F4F7FB"/>
+    <rect x="296" y="123" width="114" height="55" rx="10" fill="#F4F7FB"/>
+  </g>
+
+  <g fill="none" stroke="#0149AC" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#deploy-arrow)">
+    <path d="M125 39 H150"/>
+    <path d="M268 39 H293"/>
+    <path d="M210 68 V93 H67 V120"/>
+    <path d="M125 150 H150"/>
+    <path d="M268 150 H293"/>
+    <path d="M353 122 V70" stroke-dasharray="4 3"/>
+  </g>
+
+  <g text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace">
+    <g fill="#111C2E" font-size="15" font-weight="600">
+      <text x="67" y="36">Uchiva</text>
+      <text x="210" y="36">Actions</text>
+      <text x="353" y="36">Artifact</text>
+      <text x="67" y="147">Infra PR</text>
+      <text x="210" y="147">Argo CD</text>
+      <text x="353" y="147">K3s</text>
+    </g>
+    <g fill="#0149AC" font-size="13">
+      <text x="67" y="54">main</text>
+      <text x="210" y="54">Build + test</text>
+      <text x="353" y="54">Registry</text>
+      <text x="138" y="112">Image digest</text>
+      <text x="389" y="109">Pull</text>
+      <text x="67" y="165">Pin image</text>
+      <text x="210" y="165">Sync on merge</text>
+      <text x="353" y="165">Run image</text>
+    </g>
+  </g>
+</svg>

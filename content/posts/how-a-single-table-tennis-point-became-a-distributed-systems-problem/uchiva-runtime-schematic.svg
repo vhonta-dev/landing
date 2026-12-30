@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 252" width="420" height="252" role="img" aria-labelledby="runtime-title runtime-desc">
+  <title id="runtime-title">Uchiva scoring and live updates</title>
+  <desc id="runtime-desc">Apple Watch sends points via iPhone and Wear OS via Android. The phones use the NestJS API, which commits the score and history to PostgreSQL. PostgreSQL notifies the API after commits. The browser receives server-sent hints and requests saved snapshots over HTTP.</desc>
+  <defs>
+    <marker id="runtime-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.2 L6.8 4 L1 6.8" fill="none" stroke="#0149AC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g stroke="#0149AC" stroke-width="1.35">
+    <rect x="10" y="12" width="170" height="50" rx="10" fill="#F4F7FB"/>
+    <rect x="240" y="12" width="170" height="50" rx="10" fill="#F4F7FB"/>
+    <rect x="117" y="94" width="186" height="52" rx="10" fill="#FCF6AE" fill-opacity="0.65"/>
+    <rect x="10" y="192" width="170" height="50" rx="10" fill="#F4F7FB"/>
+    <rect x="240" y="192" width="170" height="50" rx="10" fill="#F4F7FB"/>
+  </g>
+
+  <g fill="none" stroke="#0149AC" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#runtime-arrow)">
+    <path d="M95 63 V78 H168 V91"/>
+    <path d="M325 63 V78 H252 V91"/>
+    <path d="M77 191 V161 H139 V149"/>
+    <path d="M173 147 V174 H107 V189" stroke-dasharray="4 3"/>
+    <path d="M247 147 V174 H313 V189"/>
+    <path d="M343 191 V161 H281 V149" stroke-dasharray="4 3"/>
+  </g>
+
+  <g text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace">
+    <g fill="#111C2E" font-size="16" font-weight="600">
+      <text x="95" y="34">Apple Watch</text>
+      <text x="325" y="34">Wear OS</text>
+      <text x="210" y="117">NestJS API</text>
+      <text x="95" y="214">Web dashboard</text>
+      <text x="325" y="214">PostgreSQL</text>
+    </g>
+    <g fill="#0149AC" font-size="13">
+      <text x="95" y="51">via iPhone</text>
+      <text x="325" y="51">via Android</text>
+      <text x="210" y="135">HTTP and SSE</text>
+      <text x="95" y="231">Reads + SSE hints</text>
+      <text x="325" y="231">Score + history</text>
+    </g>
+  </g>
+</svg>
