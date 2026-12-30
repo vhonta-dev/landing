@@ -7,6 +7,8 @@ tags: ["Uchiva", "Distributed Systems", "Engineering"]
 
 Uchiva is a free, open-source table tennis scorekeeper for watches, phones, and browsers. Apple Watch sends points through its paired iPhone using Watch Connectivity. Wear OS uses the Wear OS Data Layer to reach its paired Android phone. The signed-in phone sends the point to a shared NestJS API, which saves the score and game history in PostgreSQL. [Uchiva repository][repo] · [Scoring architecture][architecture]
 
+{{< figure class="technology-stack" src="uchiva-technology-stack.svg" width="420" height="133" alt="Uchiva technology stack: NestJS, PostgreSQL, Google Cloud, Terraform, GitHub Actions, K3s, Argo CD, and OpenSpec." >}}
+
 {{< figure class="detail-schematic" src="uchiva-runtime-schematic.svg" width="420" height="252" alt="Apple Watch sends points via iPhone and Wear OS via Android. Their phones use the NestJS API, which saves the score and history to PostgreSQL. PostgreSQL notifies the API after a commit. The web dashboard receives SSE hints and reads saved snapshots over HTTP." >}}
 
 ## What happens when you tap
@@ -23,7 +25,7 @@ Phones and browsers receive a server-sent event when their view may have changed
 
 Terraform in `vhonta-dev/infra` provisions the shared Google Cloud platform in Warsaw. K3s, a lightweight Kubernetes distribution, runs the workloads. Traefik routes HTTPS to a single container that serves both the NestJS API and the React dashboard. The API connects directly to Cloud SQL for PostgreSQL, with separate runtime and schema-migration roles. [Infrastructure repository][infra-readme] · [Application runtime][runtime] · [Database architecture][database]
 
-{{< figure class="detail-schematic" src="/images/plates/infra-schematic.svg" width="420" height="132" alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster, where Uchiva connects to Cloud SQL for PostgreSQL." >}}
+{{< figure class="detail-schematic" src="uchiva-infrastructure-schematic.svg" width="420" height="180" alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster, where Uchiva connects to Cloud SQL for PostgreSQL." >}}
 
 ### From a source commit to a deployment
 
