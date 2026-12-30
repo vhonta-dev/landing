@@ -4,10 +4,10 @@
   <ul class="stack-marks__items" aria-labelledby="{{ .id }}-label" role="list">
     {{- range .items }}
     <li>
-      <svg width="26" height="26" aria-hidden="true" focusable="false">
+      <svg width="24" height="24" aria-hidden="true" focusable="false">
         <use href="{{ $sprite.RelPermalink }}#{{ .id }}"></use>
       </svg>
-      {{ .name }}
+      <span>{{ .name }}</span>
     </li>
     {{- end }}
   </ul>
