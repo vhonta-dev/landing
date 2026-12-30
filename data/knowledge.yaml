@@ -3,7 +3,7 @@
 
 articles:
   - id: saving-a-table-tennis-point-from-a-smartwatch
-    title: What It Takes to Save One Table Tennis Point From a Smartwatch
+    title: Saving a Table Tennis Point From a Smartwatch
     displayDate: Draft
     pageRef: posts/saving-a-table-tennis-point-from-a-smartwatch
     description: Inside Uchiva's watch-to-PostgreSQL scoring path, moving from Cloudflare to K3s on Google Cloud, and cross-repo specs with OpenSpec.
