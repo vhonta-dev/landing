@@ -6,7 +6,7 @@ articles:
     title: How a Single Table Tennis Point Became a Distributed Systems Problem
     displayDate: Draft
     pageRef: posts/how-a-single-table-tennis-point-became-a-distributed-systems-problem
-    description: Engineering lessons from Uchiva on responsive watch scoring, safe retries, and keeping a shared score correct.
+    description: How Uchiva saves a point from a paired watch and deploys to Google Cloud with Terraform, K3s, and Argo CD.
     featured: false
     personIds:
       - vitalii
