@@ -29,13 +29,25 @@ Terraform in `vhonta-dev/infra` provisions the shared Google Cloud platform in W
 2. **Promote.** The workflow opens an infrastructure PR pinning the image digest and source commit for the application and its background workloads.
 3. **Deploy.** Once that PR merges, Argo CD reconciles the Kubernetes manifests on K3s. Schema changes run as a separate migration job under the migration role. [Publish workflow][publish-workflow] · [Example promotion PR][image-promotion] · [Argo CD configuration][argocd-source] · [Migration runbook][onboarding-runbook]
 
-I use **OpenSpec** at both levels. Uchiva's local specs cover behavior like competing claims and undo. I check out `vhonta-dev/specs` locally and register it as a shared store for cross-project requirements. The Google Cloud migration linked an app proposal for preserving games and updating clients to a platform proposal for the runtime, database, ingress, and release process. The Terraform and Kubernetes manifests live in `infra`. [Uchiva's OpenSpec instructions][app-spec-workflow] · [Shared spec workflow][shared-spec-workflow] · [App migration proposal][app-migration-proposal] · [Platform onboarding proposal][shared-onboarding]
+## How I use OpenSpec
+
+OpenSpec is an open-source workflow for specifying changes with coding agents. The current requirements live in `openspec/specs/`. A proposed change has its own folder with the motivation, proposed requirements, design, and task list. The agent implements from that list. Once the work is verified, the accepted requirements can be synced into the current specs and the change archived. [OpenSpec getting started][openspec-start]
+
+`openspec init` sets up workflows for the tools you select. OpenSpec supports Codex, Google Antigravity, Claude Code, Cursor, Gemini CLI, GitHub Copilot, and others. We used Codex for some changes and Antigravity for others. Both can work from the same files in Git. [Supported tools][openspec-tools]
+
+Uchiva keeps product requirements in its own repo. My proposal for hold-to-undo on Wear OS and its implementation live there. I register a local checkout of `vhonta-dev/specs` as a shared OpenSpec store for changes that span application and infrastructure. [Wear OS proposal][wear-undo-proposal] · [Wear OS implementation][wear-undo-implementation] · [Shared spec workflow][shared-spec-workflow]
+
+### One request to save the point and return the score
+
+1. **Specify.** After a successful point write, the phone used to make a second request for the watch scoreboard. Zoriana's optimization proposal called for an opt-in `?view=scoreboard` response that returns the saved scoreboard from the write itself. Older clients could keep using the default response. [Uchiva optimization proposal][watch-optimization]
+2. **Implement and test.** The API PR added the response and checked it against a separate scoreboard read. It also checked that a stale undo still returned a conflict. The iPhone and Android bridges switched to the new response. [API and tests][pr170] · [iPhone and Apple Watch][apple-optimization] · [Android and Wear OS][android-optimization]
+3. **Release.** I pinned the tested server image by digest in `infra`. That PR also enabled the daily housekeeping CronJob, which landed separately under the shared platform proposal. When I archived the scoring change, its task list still showed the outstanding live checks across device combinations. [Shared platform proposal][platform-optimization] · [CronJob PR][housekeeping-job] · [My release PR][optimization-release] · [Archived checklist][optimization-checklist]
 
 ## Why I moved off Cloudflare
 
 I used to record only who won because tapping a phone after each rally interrupted play. We tested the paired watches against the deployed backend early, using my Apple Watch and my wife's Samsung Galaxy Watch. Even with touch scoring, some taps took up to about ten seconds to register. The wait I felt was in the round trip through the phone and backend and back to the watch.
 
-The Cloudflare path ran through a public Worker, a NestJS container, and a private HTTP gateway to D1, Cloudflare's SQLite-based database. A Durable Object relayed update hints. On Google Cloud, NestJS connects directly to PostgreSQL and serves the update stream itself. Later, returning a compact scoreboard in the point mutation also saved the phone a follow-up GET. Scoring felt immediate in play after the move. That was my experience of the end-to-end path across the two deployments. [Cloudflare-era architecture][old-architecture] · [Migration design][migration-design] · [Compact mutation response][pr170]
+The Cloudflare path ran through a public Worker, a NestJS container, and a private HTTP gateway to D1, Cloudflare's SQLite-based database. A Durable Object relayed update hints. On Google Cloud, NestJS connects directly to PostgreSQL and serves the update stream itself. Scoring felt immediate in play after the move. That was my experience of the end-to-end path across the two deployments. [Cloudflare-era architecture][old-architecture] · [Migration design][migration-design]
 
 [repo]: https://github.com/vhonta-dev/uchiva
 [architecture]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/ARCHITECTURE.md#L55-L73
@@ -53,10 +65,18 @@ The Cloudflare path ran through a public Worker, a NestJS container, and a priva
 [image-promotion]: https://github.com/vhonta-dev/infra/pull/56
 [argocd-source]: https://github.com/vhonta-dev/infra/blob/b089aba09cf73cedd26a6a68aff76b639e432a8b/scripts/gitops/render-application.py#L79-L98
 [onboarding-runbook]: https://github.com/vhonta-dev/infra/blob/b089aba09cf73cedd26a6a68aff76b639e432a8b/docs/uchiva-onboarding-runbook.md
-[app-spec-workflow]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/AGENTS.md#L7-L15
+[openspec-start]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+[openspec-tools]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md
+[wear-undo-proposal]: https://github.com/vhonta-dev/uchiva/pull/109
+[wear-undo-implementation]: https://github.com/vhonta-dev/uchiva/pull/111
 [shared-spec-workflow]: https://github.com/vhonta-dev/specs/blob/604933ec9a330d5376c29c2037bff3b49be7b5a1/README.md#L23-L40
-[app-migration-proposal]: https://github.com/vhonta-dev/uchiva/pull/156
-[shared-onboarding]: https://github.com/vhonta-dev/specs/pull/8
+[watch-optimization]: https://github.com/vhonta-dev/uchiva/pull/167
+[pr170]: https://github.com/vhonta-dev/uchiva/pull/170
+[apple-optimization]: https://github.com/vhonta-dev/uchiva/pull/172
+[android-optimization]: https://github.com/vhonta-dev/uchiva/pull/173
+[platform-optimization]: https://github.com/vhonta-dev/specs/pull/13
+[housekeeping-job]: https://github.com/vhonta-dev/infra/pull/40
+[optimization-release]: https://github.com/vhonta-dev/infra/pull/42
+[optimization-checklist]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-29-optimize-watch-and-mobile-scoring/tasks.md
 [old-architecture]: https://github.com/vhonta-dev/uchiva/blob/6980d9ae17e4589bf79fcdaea31a83fb092c9097/ARCHITECTURE.md
 [migration-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-23-migrate-to-gcp/design.md
-[pr170]: https://github.com/vhonta-dev/uchiva/pull/170
