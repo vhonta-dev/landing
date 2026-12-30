@@ -2,11 +2,11 @@
 # Items link to people via personIds and to projects via projectIds.
 
 articles:
-  - id: how-a-single-table-tennis-point-became-a-distributed-systems-problem
-    title: How a Single Table Tennis Point Became a Distributed Systems Problem
+  - id: saving-a-table-tennis-point-from-a-smartwatch
+    title: What It Takes to Save One Table Tennis Point From a Smartwatch
     displayDate: Draft
-    pageRef: posts/how-a-single-table-tennis-point-became-a-distributed-systems-problem
-    description: How Uchiva saves a point from a paired watch and deploys to Google Cloud with Terraform, K3s, and Argo CD.
+    pageRef: posts/saving-a-table-tennis-point-from-a-smartwatch
+    description: Inside Uchiva's watch-to-PostgreSQL scoring path, moving from Cloudflare to K3s on Google Cloud, and cross-repo specs with OpenSpec.
     featured: false
     personIds:
       - vitalii

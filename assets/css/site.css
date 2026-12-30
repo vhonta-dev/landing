@@ -1105,8 +1105,6 @@ h3 { font-size: 1.12rem; line-height: 1.28; letter-spacing: -0.015em; }
 .prose :is(p, ul, ol, pre, blockquote, table, .highlight) { margin-block: 1.1rem; }
 .prose :is(ul, ol) { padding-left: 1.5rem; }
 .prose :is(h2, h3, h4) { margin: 2.1rem 0 0.65rem; }
-.technology-stack { margin-block: 1.1rem; }
-.technology-stack img { width: min(100%, 34rem); margin-inline: auto; }
 .prose pre {
   overflow-x: auto;
   padding: 1.05rem 1.15rem;
