@@ -1,0 +1,31 @@
+# First-class technologies shown in the homepage stacks.
+# Symbols are in assets/images/technology-marks.svg.
+uchiva:
+  - { id: apple, name: iOS and watchOS }
+  - { id: swift, name: Swift / SwiftUI }
+  - { id: android, name: Android and Wear OS }
+  - { id: kotlin, name: Kotlin }
+  - { id: jetpackcompose, name: Jetpack Compose }
+  - { id: react, name: React }
+  - { id: vite, name: Vite }
+  - { id: tailwindcss, name: Tailwind CSS }
+  - { id: typescript, name: TypeScript }
+  - { id: nodedotjs, name: Node.js }
+  - { id: nestjs, name: NestJS }
+  - { id: postgresql, name: PostgreSQL }
+  - { id: firebase, name: Firebase Authentication }
+
+infra:
+  - { id: googlecloud, name: Google Cloud }
+  - { id: compute-engine, name: Compute Engine }
+  - { id: terraform, name: Terraform }
+  - { id: k3s, name: K3s (Kubernetes) }
+  - { id: traefikproxy, name: Traefik }
+  - { id: cloud-sql, name: Cloud SQL }
+  - { id: cloud-storage, name: Cloud Storage }
+  - { id: secret-manager, name: Secret Manager }
+  - { id: artifact-registry, name: Artifact Registry }
+  - { id: githubactions, name: GitHub Actions }
+  - { id: docker, name: Docker }
+  - { id: argo, name: Argo CD }
+  - { id: openspec, name: OpenSpec }

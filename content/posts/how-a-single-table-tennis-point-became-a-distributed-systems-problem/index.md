@@ -25,7 +25,7 @@ Phones and browsers receive a server-sent event when their view may have changed
 
 Terraform in `vhonta-dev/infra` provisions the shared Google Cloud platform in Warsaw. K3s, a lightweight Kubernetes distribution, runs the workloads. Traefik routes HTTPS to a single container that serves both the NestJS API and the React dashboard. The API connects directly to Cloud SQL for PostgreSQL, with separate runtime and schema-migration roles. [Infrastructure repository][infra-readme] · [Application runtime][runtime] · [Database architecture][database]
 
-{{< figure class="detail-schematic" src="uchiva-infrastructure-schematic.svg" width="420" height="180" alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster, where Uchiva connects to Cloud SQL for PostgreSQL." >}}
+{{< figure class="detail-schematic" src="/images/plates/infra-schematic.svg" width="420" height="221" alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster. K3s pulls Uchiva's image from Artifact Registry, and the app connects to Cloud SQL for PostgreSQL." >}}
 
 ### From a source commit to a deployment
 
