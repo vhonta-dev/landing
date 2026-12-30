@@ -1,81 +1,50 @@
 ---
 title: "How a Single Table Tennis Point Became a Distributed Systems Problem"
-description: "Engineering notes from Uchiva on responsive watch scoring, safe retries, and keeping a shared score correct when devices disagree."
+description: "How Uchiva handles watch scoring, duplicate requests, and competing claims while keeping a shared score players can correct."
 draft: true
 tags: ["Uchiva", "Distributed Systems", "Engineering"]
 ---
 
-<!--
-Editorial scaffold. Set the publication date and update the Knowledge index date label when ready to publish.
-Personal scenes and conclusions belong to the author. The lost reply, competing claims, and
-winning-point correction are illustrative examples. Code and spec links are pinned to public Uchiva main at
-859ac07e62d31edc3516a633197642e17d938e45 (December 29, 2026).
+The app we used before Uchiva could record individual points. In practice, we used it to record who won. Keeping a running score meant holding a phone and tapping it after every rally. Even a simple interaction gets annoying when you have to do it dozens of times during a game.
 
-Narrative throughline. The watch needs to respond before the next rally, while the shared record
-needs enough context to tell a retry, a competing claim, and a correction apart. Keep returning
-to what the wearer sees, what the backend knows, and what the other devices can safely show.
--->
+I built Uchiva, a free, open-source scoring app, to keep score from a watch and get back to playing. We tested the paired watches against the deployed backend from the beginning. I tried voice scoring on Wear OS, but it felt slow and background noise made the recordings hard to use. Touch was simpler to operate, yet some taps on the Cloudflare deployment still took up to about ten seconds to register. The delay I noticed was in the round trip from the watch through the phone to the backend and back. [Uchiva repository][repo] · [Eyes-free scoring proposal][eyes-free] · [Voice scoring removal][pr125]
 
-## Between two rallies
+Consider a game at 10–9. A rally is one exchange that can earn a point. In a game to 11, you also need a two-point lead to win, so one more point for the player ahead ends the game. A tap can change both the score and the result. If the tap was wrong, undo has to restore both. [Game rules][rules] · [Winning-point correction scenario][history]
 
-<!-- AUTHOR NOTE: Before Uchiva, you used a simple app that recorded only who won. Start with that
-workflow in your own words, then introduce live scoring through the illustrative 10–9 example. -->
+## Give the player feedback before the save completes
 
-- Give the reader just enough table tennis to follow the example. A rally is one exchange that can earn a point. In Uchiva's game-to-11 example, 10–9 is still in play and 11–9 ends the game because the winner leads by two. The next server also depends on the score. [Game rules][rules]
-- Establish the documented design goal. A player needs to award the point, check the score or next server, and get back to playing. Introduce Uchiva in one sentence as a free, open-source scoring app. [Product principles][product] · [Repository and license][repo]
-- Use one fictional score throughout. Start at 10–9 and follow the tap that appears to make it 11–9. Ask what that display tells the wearer, what the browser can safely show, and what changes when the other player also has a watch.
+Apple Watch sends the scoring command through its paired iPhone via Watch Connectivity. Wear OS uses the Wear OS Data Layer to reach its paired Android phone. The signed-in phone makes the HTTP request. Moving the tap to the wrist made it easier to reach, but the original watch UI still waited on that trip before it could show a saved score. [Paired watch architecture][architecture] · [Early Wear OS scoreboard][pr74] · [Eyes-free scoring implementation][pr104]
 
-## From a shared score to a watch that responds locally
+The watch can now show a provisional score based on its last saved snapshot and the point commands still pending locally. At 10–9, one tap can show 11–9 and produce a haptic while the command is on its way. The haptic acknowledges the gesture. The win celebration waits for a saved result. With one designated scorer, the watch can keep several points in order while the phone is briefly out of reach, then deliver them when it reconnects. If a point cannot be saved, the watch reconciles with the saved score. [Watch scoreboard requirements][watch-spec] · [Wear point queue][wear-queue]
 
-- **December 3–6.** The original Ping Pong scaffold already envisaged paired watches, voice, and a shared phone/web API. Android and web scoring against D1 came first. Ordered game history and undo/redo landed next, followed by the paired Wear OS scoreboard. The watch initially leaned on the saved score. [Initial README][initial] · [Android scoring PR #12][pr12] · [History PR #72][pr72] · [Corrections PR #73][pr73] · [Paired Wear OS PR #74][pr74] · [Confirmed snapshots PR #97][pr97]
-- **December 7–17.** Voice scoring was tried on Wear OS. The eyes-free proposal records speech difficulties in a noisy hall and the friction of aiming at the watch and waiting for a round trip. Touch gestures and a local point queue shipped in #104. #125 later removed audio capture and processing once manual scoring covered the planned release flows. [Voice PR #76][pr76] · [Eyes-free proposal][eyes-free] · [Touch and queue PR #104][pr104] · [Voice removal proposal][voice-removal] · [Removal PR #125][pr125]
-- **December 17 onward.** Apple Watch gained a paired scoring path. Two-watch mode then let each player claim their own points. That is the article's turning point. A faster display now had to coexist with a rule for deciding whether a new claim still applied to the score the player saw. [Apple Watch PR #135][pr135] · [Two-watch PR #141][pr141] · [Two-watch design][two-watch-design]
-
-<!-- AUTHOR NOTE: Voice scoring felt slow during play, and noise in the playing area made the
-recorded audio poor. Use this firsthand observation to describe the input problem in your own words. -->
-
-## Where a point becomes official
-
-- Trace the current path from Wear OS through the Android phone via the Wear OS Data Layer, or from Apple Watch through the iPhone via Watch Connectivity. The phone makes the authenticated API call. NestJS and PostgreSQL decide whether to save the command, and observers see authorized snapshots. The scoring watch computes its display from its last saved snapshot and the eligible pending points. [Architecture][architecture] · [Wear bridge][wear-bridge] · [iPhone bridge][iphone-bridge]
-- Inside the PostgreSQL write, a competition-scoped transaction lock orders competing writes. A successfully inserted command leads to the scoreboard update and ordered history in the same transaction. The winning point can add a separate finish event. The current model keeps a saved scoreboard alongside the event history used to reconstruct rallies and corrections. [Point transaction][point-tx] · [History queries][point-sql] · [Scoped locking][lock] · [History requirements][history]
-- Keep the cloud change to one paragraph or sidebar. In the D1 version, the early design used a per-competition Durable Object for SSE hints. The PostgreSQL migration moved live wake-ups to transactional `NOTIFY` and a dedicated `LISTEN` connection, while retaining HTTP writes and snapshot recovery. Discuss this only where it explains the evolution of scoring. [Early live-update design][early-sse] · [PostgreSQL migration PR #157][pr157] · [Notification trigger][pg-notify] · [Architecture][architecture]
-
-**Suggested diagram.** One point from gesture to commit, with the lost-reply path. The optimistic display is local. The dashed notification path tells another device to read saved state.
+A lost reply is where this becomes more than a UI change. Suppose the server saves 11–9, but the reply disappears on the way back to the watch. The watch still has a pending point. If it creates a fresh command on retry, the backend sees a different intent. Uchiva gives the point an `actionId` when it is first queued and sends the same ID and payload on retry. The database keys commands by game and action ID. A matching retry from the same actor returns the current saved state without counting the point again. If a fresh snapshot already contains that ID among its recent saved points, the watch removes the pending point from its local calculation. [Command uniqueness and point checks][point-sql] · [Retry handling][point-service] · [Duplicate-request test][duplicate-test] · [Watch reconciliation][apple-apply]
 
 {{< mermaid >}}
 sequenceDiagram
-    participant W as Scorer watch
+    participant W as Watch
     participant P as Paired phone
-    participant A as NestJS API
+    participant A as Scoring API
     participant D as PostgreSQL
-    participant B as Browser observer
-    W->>W: Queue action A and show provisional 11–9
-    W->>P: Send action A
-    P->>A: POST point with action A
+    W->>W: Queue point A and show provisional 11–9
+    W->>P: Send point A
+    P->>A: POST point A
     A->>D: Save command, score, and history
-    D-->>A: Commit and revision notification
-    A-->>B: SSE revision hint
-    B->>A: Read authorized snapshot
-    A-->>B: Saved 11–9 and finished status
-    A-->>P: Point accepted
+    D-->>A: Commit
+    A-->>P: Saved 11–9
     P--xW: Reply lost
-    W->>P: Reconcile or resend action A
-    P->>A: Read snapshot or retry the same action
-    A-->>P: Saved state without a second point
-    P-->>W: Confirm and remove the local overlay
+    W->>P: Retry point A with the same ID
+    P->>A: POST the same point A
+    A-->>P: Current saved score
+    P-->>W: Confirm point A and clear it from the queue
 {{< /mermaid >}}
 
-## One retry and two competing claims
+## Two watches can disagree about the same rally
 
-<!-- AUTHOR NOTE: You reported no scoring incidents to recount. Use these scenarios to explain
-what the implementation handles. -->
+A stable action ID handles retries of one intent. Two players tapping their own watches generate two valid IDs. If both saw 10–9, the first player's claim could end the game at 11–9. The second player's claim could make it 10–10 and keep play going. An API that simply increments the score once for every new ID has no way to tell whether both taps describe the same rally. [Two-watch design][two-watch-design] · [Competing-claims integration test][claim-test]
 
-- **Retry of the same point.** If the write committed but the reply vanished, the watch can resend the same `actionId`. The backend stores commands by game and action ID, checks the recorded actor and request, and returns saved state for a matching retry. Reusing the ID for a different payload yields a conflict. The watch can also use recent committed action IDs in a snapshot to remove a confirmed point from its local overlay. A haptic can accompany local input, while the result and win celebration depend on confirmation. [Server action handling][point-service] · [Duplicate-request test][duplicate-test] · [Wear outbox][wear-queue] · [Apple reconciliation][apple-apply]
-- **A different action against the same score.** In two-watch mode, imagine both players claiming the next rally while looking at the same 10–9. They create different action IDs. Each can claim only their own point, and each submits the same expected game history version. One commits. Once history advances, the other gets `409 RALLY_ALREADY_RECORDED`, then reconciles. The server orders claims against saved history. It cannot observe the rally, and a stale claim could be a genuinely later rally entered before the device caught up. [Two-watch spec][two-watch-spec] · [Point predicate][point-sql] · [Competing-claims test][claim-test]
-- Explain the four fields in the context of those two cases. `actionId` identifies an intent across retries. `expectedSequence` carries the snapshot's game `historyVersion` for two-watch claims and saved corrections. `modeVersion` fences commands made before a change in scoring authority. The competition revision tells viewers when newer saved state may be available. [Point and correction DTOs][dto] · [Point predicate][point-sql] · [Ready and change events][sse]
-- **Trade-off to explore.** A designated scorer can queue points in order during an interruption. In two-watch mode each watch permits one pending claim, tied to the version the player saw. Replaying a different claim automatically against the newer score could count the same rally twice. If one watch drops, the organizer can explicitly switch the same game to one scorer and check any uncertain rally before play continues. [Two-watch design][two-watch-design] · [Watch scoreboard spec][watch-spec] · [Scoring mode and late delivery rules][scoring-mode]
+In two-watch mode, each participant can claim only their own point. Their command carries the history version they saw, plus the version of the game's scoring mode. The server accepts at most one claim against the same saved history. In PostgreSQL, a transaction-scoped lock orders writes for the competition. The point write checks the current mode and history when it inserts the command, and records the point, scoreboard change, and any finish event in the same transaction. The second claim finds that the history has advanced and receives a conflict. [Two-watch requirements][two-watch-spec] · [Competition write lock][lock] · [Point predicate][point-sql] · [Point transaction][point-tx]
 
-**Suggested snippet.** An illustrative HTTP request body for a two-watch claim. The actual request goes to `POST /api/competitions/:id/games/:gameId/points?view=scoreboard`. Reuse the full payload for a retry of the same intent. A different player's claim has its own `actionId` even if both devices saw the same version. [Controller][point-route] · [DTO][dto]
+Here is an example of what the phone sends to `POST /api/competitions/:id/games/:gameId/points?view=scoreboard`. The two players' requests have different action IDs, but both can carry `expectedSequence: 20` if they started from the same saved 10–9. The sequence tracks game events, so the winning point can advance it again when the game records the finish. [Point endpoint][point-route] · [Request fields][dto] · [Point and finish events][point-tx]
 
 ```json
 {
@@ -86,114 +55,92 @@ what the implementation handles. -->
 }
 ```
 
-<!-- The numbers and IDs are illustrative. A game history version is an event sequence.
-A winning point or correction can append more than one event. -->
+This means a player can win the *next* rally, tap too quickly on a watch that still shows the old score, and see a conflict. The app asks the player to check the updated score. Automatically carrying that claim forward could give someone a second point for the previous rally. Each watch keeps at most one pending claim in this mode. If one watch drops out, the organizer can switch the same game to one scorer. The mode version makes an uncommitted command from the earlier mode ineligible even if the organizer switches back. [Watch scoring requirements][watch-spec] · [Mode changes and late claims][scoring-mode]
 
-## Undo changes the result as well as the score
+## Undo has to identify the point you meant
 
-- Use the game's documented 11–9 example. Undo of the winning point reopens play at 10–9, clears the winner and end time, and lets the elapsed timer continue from the original start. Redo restores the result. A new point after undo clears the redo branch. The score can go down while both the history and competition revisions advance. [Game history scenarios][history] · [Correction projection and replay][correction-projection]
-- Show the three possible paths for a held Undo gesture. A point known to be unsent can be removed from the local queue. A point with an uncertain reply must be reconciled first. A committed point can be corrected while eligible by naming its exact command ID and the expected history version. The server checks authorization and current eligibility again. A saved rematch or closed competition locks corrections, and reopening can also conflict with another active game. [Apple hold gesture][apple-undo] · [Wear point queue][wear-queue] · [Wear correction reconciliation][wear-undo] · [Correction service][correction-service] · [Correction write guard][correction-sql]
-- Briefly explain the two-watch permission rule if needed. The organizer can correct either side's latest eligible action. The other participant is limited to their own latest eligible claim and their own undo when redoing. [Correction targets][correction-projection] · [Two-watch spec][two-watch-spec]
-- **Suggested visual.** Use a three-row table to show how the score can go down as the history version rises. Show 11–9 as finished, then 10–9 as in progress, then 11–9 as finished again. Put `targetId` and `expectedSequence` on the undo arrow if using a diagram.
+Go back to 11–9 and suppose the player ahead was awarded the point by mistake. Undo reopens the game at 10–9, clears the winner and end time, and makes the elapsed clock run from the original start again. Redo restores the result. If the other player scores after the undo, the old point is no longer available to redo. The recorded history keeps the original point and the correction, while replay shows the rallies that still count. [Correction scenarios][history] · [Correction projection and replay][correction-projection]
 
-## Let viewers catch up, including a watch with its screen dimmed
+A hold on the watch can remove a point locally if it has never been sent. Once the watch has attempted delivery, it first has to find out what happened to that point. It can then undo the saved point if that exact command remains eligible. A server-side undo carries its own action ID for retries, the target point's ID, and the expected history version. If another device has advanced the history, the server refuses the old undo request. It also locks a game's result when a rematch has been saved or the competition has closed. [Watch undo flow][apple-undo] · [Wear undo flow][wear-undo] · [Server-side correction checks][correction-service]
 
-- Explain SSE in one sentence as a server-to-client HTTP stream. The stream tells the browser or phone that a saved view may have changed. The client reads an authorized snapshot and treats its revision as the basis for what it renders. The service coalesces updates. On PostgreSQL listener reconnect it sends a revisionless `ready` to prompt reconciliation, while an initial SSE connection can give a revision that lets an already-current client skip a fetch. Foreground fallback reads help recover missed notifications. [Event service][sse] · [Browser live hook][web-live] · [Android competition stream][android-live] · [iPhone watcher][iphone-live]
-- Give one concrete latency optimization. After #170 and the phone updates, `?view=scoreboard` lets the point mutation return the compact saved scoreboard in the same HTTP response, removing the usual follow-up scoreboard GET from the phone's write path. Count the HTTP calls and leave end-to-end timing for measured evidence. [API and web PR #170][pr170] · [Apple PR #172][pr172] · [Android PR #173][pr173] · [Contract test][contract-test]
-- Give one example where stale state blocked progress. #206 added compact snapshots through the paired phone while the watch is dimmed. Wear OS uses a message and a Data Layer data item. Apple uses Watch Connectivity application context and an immediate message when reachable. The watch can absorb a valid update silently and keep its gesture input disabled while dimmed. If a two-watch wake read is needed, a bounded guard can hold a gesture briefly. If the read finds history advanced, the watch drops the held gesture and prompts the player to check the changed score. If the guard times out, the normal claim path and its server checks still apply. The phone still needs to receive updates. The design calls out the suspended iPhone connection as a limit. [Wrist-down PR #206][pr206] · [Wrist-down design][wrist-design] · [Wear wake logic][wear-wake] · [Apple wake logic][apple-wake]
-- **Optional detail for the trade-off section.** The architecture describes the queue as persisted before display. The source shows a narrower guarantee at this revision. Apple updates the visible outbox before its serialized async disk write finishes and waits for persistence before sending. Wear enqueues with `SharedPreferences.apply()` and commits the attempted queue entry before first relay. If discussing crash safety, distinguish an immediately displayed point from one known to be on disk or at the server. [Apple queue and persistence][apple-queue] · [Apple persistence implementation][apple-persist] · [Wear queue][wear-queue] · [Wear storage][wear-storage]
+This is also why a lower score can be newer. When the browser goes from 11–9 back to 10–9 after an undo, it should accept the newer history and show the game in progress. A client that treats a falling score or a reopened game as stale would show a winner after the point had been corrected. [Cross-device correction PR][pr73]
 
-## What the tests establish and what happened on hardware
+## Let the other screens recover from missed updates
 
-<!-- AUTHOR NOTE: Your physical pair was your Apple Watch and your wife's Samsung Galaxy Watch.
-Attribute the device pair to your experience. The public checklist separately records the status of
-specific scenarios. Add device models, app builds, or results only if you have them. -->
+The phone and browser follow the saved game through server-sent events (SSE), a one-way HTTP stream. When a game change advances its competition revision, PostgreSQL sends a notification on commit. NestJS uses that notification to send a refresh hint. A viewer can then read their authorized snapshot. Several hints can collapse into a single read, and a reconnect or a fallback refresh can recover the current score after a hint is missed. The competition revision tracks the freshness of that view. The game history sequence serves a different purpose when accepting a point or correction. [Live updates architecture][architecture] · [Notification trigger][pg-notify] · [SSE service][sse] · [Listener reconnect test][listener-test]
 
-| Evidence | Example to use | Limit of the evidence |
-| --- | --- | --- |
-| Unit tests and fakes | Wear tests exercise ordered delivery, a timeout and retry with the same ID, and a read that already includes the in-flight point. Shared Swift tests cover queue restart, one pending two-watch claim, and the original score version. [Wear tests][wear-tests] · [Swift tests][swift-tests] | These demonstrate software behavior under supplied inputs. Whether a gesture or haptic is clear mid-play needs observation. |
-| Integration tests and emulators | PostgreSQL tests race distinct claims, send the same ID concurrently, and force a real listener reconnect. The earlier Chrome/Android emulator rehearsal scored a winner on the phone, undid it on web, and redid it on the phone. [Claims][claim-test] · [Retries][duplicate-test] · [Listener test][listener-test] · [Corrections PR #73][pr73] | The fixtures and emulator rehearsal exercise specific paths. Paired-radio and operating-system lifecycle behavior need hardware runs. |
-| Historical staged checks | The archived Wear trial records owner-confirmed hardware verification, including walking out of phone range, undo of an unsent point, and rollback. The later initial Apple companion checklist marks locked-iPhone, wrist-down, and staged cross-platform checks complete. [Wear trial][wear-trial] · [Apple verification][apple-trial] | Quote the checks as recorded, and ask for notes before publishing timing, battery, or gesture-error numbers. These checks cover earlier changes. |
-| Dedicated two-watch and wake follow-ups | The archived two-watch checklist leaves the mixed-watch claim, reconnect, takeover, and same-platform smoke items open. The later wrist-down checklist still has the end-to-end lower-wrist, remote point, raise-and-tap scenario open. [Two-watch verification][two-watch-trial] · [Wrist-down verification][wrist-trial] | The author identified the hardware pair. Results for these specific scenarios still need confirmation. |
+The paired phone also pushes compact snapshots to the watch while its screen is dimmed. A wake-up read still matters if the phone was unreachable or the watch missed an update. While that read is underway in two-watch mode, the watch can briefly hold a new gesture. If the snapshot comes back with a different history version, the watch drops the held claim and shows that the score changed. If the wait expires, the normal command path still checks the version on the server. [Wrist-down sync PR][pr206] · [Wake reconciliation design][wrist-design]
 
-- Optional example if it supports the author's testing lesson. #177 reports that optimized Android release bundles lost app discovery resources even though system-level pairing worked. Rebuilt bundles passed the new artifact checks. The PR left physical scoring verification on the Play build pending. [Release discovery PR #177][pr177]
+## What changed when I moved off Cloudflare
 
-## What I would do differently
+On Cloudflare, the phone reached a Worker that forwarded requests to the NestJS container. NestJS compiled queries for D1, Cloudflare's SQLite-based database, and sent them through a private HTTP gateway. A separate per-competition Durable Object relayed update hints. The long waits I felt were on a path that included the phone, backend, and database and then had to deliver the confirmation all the way back. After moving to Google Cloud, scoring felt immediate in play. That comparison covers the whole deployment and the client-to-server round trip. [Cloudflare-era architecture][old-architecture] · [Migration design][migration-design]
 
-<!-- AUTHOR: Write the conclusion in your own words. Pick one trade-off you would keep, one you
-would revisit, and what you would measure or test earlier. Return to the difference between recording
-the winner after play and recording each rally during play. -->
+The move kept NestJS and the web app in one container on K3s and gave the API a direct connection to Cloud SQL PostgreSQL. It also replaced the Worker and Durable Object relay with revision notifications from PostgreSQL and SSE from NestJS. In a separate optimization, the phone started requesting the compact scoreboard in the point mutation's response. That eliminated a follow-up scoreboard GET from the successful scoring path. The HTTP call count is a concrete change in the protocol, independent of how fast either deployment felt during a game. [Migration implementation][pr157] · [Current live update architecture][architecture] · [Compact mutation response][pr170] · [Apple phone bridge changes][pr172] · [Android phone bridge changes][pr173]
 
-- Candidate reflection topics. Where did immediate local feedback justify the queue and reconciliation code? Which mode or background case carried the most complexity? Would you keep the phone relay and introduce a shared protocol test harness earlier, or change another boundary first? These are prompts for the author's judgment.
+The underlying setup is open source. Terraform in `vhonta-dev/infra` provisions the shared Google Cloud platform. K3s runs the workloads, and Argo CD reconciles the Kubernetes manifests in that repo. The app repo owns building and testing the image. When an eligible change lands on Uchiva's main branch, GitHub Actions can publish the image and open a separate PR in `infra` pinning the image digest and source revision. After that PR merges, Argo CD takes the reviewed manifests as the desired state. The image build and the decision to deploy it have separate histories, and a previous digest can be selected again when the database schema is compatible. [Infrastructure README][infra-readme] · [Image publishing workflow][publish-pipeline] · [Example promotion PR][image-promotion] · [Argo CD configuration][argocd-source]
 
-## Open questions for the author
+## OpenSpec gave the application and infrastructure a shared contract
 
-1. What did you want to know during play that the old winner-only app couldn't tell you?
-2. Which of the later two-watch and wrist-raise scenarios did you try on your Apple Watch and the Galaxy Watch? Are there results or build details you want to include?
-3. Which architectural compromise would you keep if you started again, and which would you change first?
+I used OpenSpec both in Uchiva and for the shared platform. The app repo holds behavior like who can score, which history version a claim needs, and how a second device should catch up. The two-watch change has a proposal, a design, scenario-level requirements, and a task checklist. One scenario is specific enough to turn straight into an integration test. Start both requests from the same saved state, send them together, and verify that exactly one point lands. [Two-watch OpenSpec change][two-watch-change] · [Concurrent claim test][claim-test]
+
+For the platform, I keep a local checkout of `vhonta-dev/specs` registered as a shared OpenSpec store. It holds the cross-project requirements for Google Cloud, Terraform, Kubernetes, and delivery with Argo CD. The Uchiva migration proposal links to the platform's onboarding proposal. The app side owns preserving games, player identities, and client behavior through the move. The platform side owns the runtime, database enrollment, ingress, and release contracts the app relies on. The Terraform and deployment manifests that implement those contracts live in `infra`. [Uchiva's OpenSpec instructions][app-spec-workflow] · [Shared store workflow][shared-spec-workflow] · [App migration proposal][app-migration-proposal] · [Platform onboarding proposal][shared-onboarding]
+
+## What the real devices made visible
+
+We tested with my Apple Watch and my wife's Samsung Galaxy Watch. Running the paired setup against a deployed backend early made the wait between a gesture and a saved score obvious. Automated tests give a different kind of evidence. A Kotlin test can force a timeout and prove the same action ID is sent again. An integration test can send two claims concurrently and inspect the saved score. A physical watch can show whether the screen wakes on the first tap, whether the haptic is clear mid-game, and how long it takes to recover when the phone link drops. [Wear queue tests][wear-tests] · [Competing-claims test][claim-test] · [Staged Wear OS device checks][wear-trial]
+
+The public OpenSpec checklists make the boundary visible. They record earlier staged device checks, while the later wrist-down change leaves one specific cross-platform scenario open. The test is to lower one player's wrist, have the other player score, then raise the watch and tap immediately. The feature can pass its build and unit checks while that paired-device case still needs verification. [Staged Apple device checks][apple-trial] · [Wrist-down verification checklist][wrist-trial]
+
+At 10–9, the wearer needs to know whether the watch registered the gesture. The server needs enough context to tell a retry from a new claim and to decide whether that claim still applies. The other player needs to see which score was saved. Keeping those steps distinct lets Uchiva give quick feedback, recover when devices miss an update, and correct the rally the player actually meant to undo.
 
 [repo]: https://github.com/vhonta-dev/uchiva
-[product]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/PRODUCT.md#L9-L39
-[rules]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/game-rules.ts#L9-L41
-[initial]: https://github.com/vhonta-dev/uchiva/blob/621b20317aed75ddfad0b6b71b0e15b0bdfcf1b0/README.md
-[pr12]: https://github.com/vhonta-dev/uchiva/pull/12
-[pr72]: https://github.com/vhonta-dev/uchiva/pull/72
-[pr73]: https://github.com/vhonta-dev/uchiva/pull/73
-[pr74]: https://github.com/vhonta-dev/uchiva/pull/74
-[pr76]: https://github.com/vhonta-dev/uchiva/pull/76
-[pr97]: https://github.com/vhonta-dev/uchiva/pull/97
-[pr104]: https://github.com/vhonta-dev/uchiva/pull/104
+[eyes-free]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-13-eyes-free-wear-scoring/proposal.md
 [pr125]: https://github.com/vhonta-dev/uchiva/pull/125
-[pr135]: https://github.com/vhonta-dev/uchiva/pull/135
-[pr141]: https://github.com/vhonta-dev/uchiva/pull/141
+[rules]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/game-rules.ts#L9-L41
+[history]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/game-history/spec.md#L9-L70
+[architecture]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/ARCHITECTURE.md#L55-L73
+[pr74]: https://github.com/vhonta-dev/uchiva/pull/74
+[pr104]: https://github.com/vhonta-dev/uchiva/pull/104
+[watch-spec]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/watch-game-scoreboard/spec.md
+[wear-queue]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/ui/PointQueue.kt
+[point-sql]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/persistence/game-history.queries.ts#L151-L191
+[point-service]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competitions.service.ts#L964-L1073
+[duplicate-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/database.test.js#L1793-L1811
+[apple-apply]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L618-L665
+[two-watch-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-18-add-two-watch-scoring/design.md
+[claim-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/database.test.js#L1200-L1257
+[two-watch-spec]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/competitions/spec.md#L723-L807
+[lock]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/infrastructure/database/database.ts#L114-L129
+[point-tx]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/persistence/competitions.dao.ts#L1181-L1249
+[point-route]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/http/competitions.controller.ts#L282-L300
+[dto]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/http/competition.dto.ts#L105-L140
+[scoring-mode]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/competitions/spec.md#L740-L777
+[correction-projection]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/game-corrections.ts
+[apple-undo]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L276-L295
+[wear-undo]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/ui/WatchScoreboardState.kt#L840-L887
+[correction-service]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competitions.service.ts#L1188-L1288
+[pr73]: https://github.com/vhonta-dev/uchiva/pull/73
+[pg-notify]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/infrastructure/database/migrations/0003-competition-events.ts
+[sse]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competition-events.service.ts
+[listener-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/competition-events-postgres.test.js
+[pr206]: https://github.com/vhonta-dev/uchiva/pull/206
+[wrist-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-29-sync-watch-scores-while-wrist-down/design.md
+[old-architecture]: https://github.com/vhonta-dev/uchiva/blob/6980d9ae17e4589bf79fcdaea31a83fb092c9097/ARCHITECTURE.md
+[migration-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-23-migrate-to-gcp/design.md
 [pr157]: https://github.com/vhonta-dev/uchiva/pull/157
 [pr170]: https://github.com/vhonta-dev/uchiva/pull/170
 [pr172]: https://github.com/vhonta-dev/uchiva/pull/172
 [pr173]: https://github.com/vhonta-dev/uchiva/pull/173
-[pr177]: https://github.com/vhonta-dev/uchiva/pull/177
-[pr206]: https://github.com/vhonta-dev/uchiva/pull/206
-[eyes-free]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-13-eyes-free-wear-scoring/proposal.md
-[voice-removal]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-17-remove-voice-scoring/proposal.md
-[two-watch-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-18-add-two-watch-scoring/design.md
-[two-watch-spec]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/competitions/spec.md#L723-L807
-[scoring-mode]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/competitions/spec.md#L740-L777
-[watch-spec]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/watch-game-scoreboard/spec.md
-[architecture]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/ARCHITECTURE.md#L55-L73
-[early-sse]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-04-competition-live-updates/design.md
-[pg-notify]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/infrastructure/database/migrations/0003-competition-events.ts
-[lock]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/infrastructure/database/database.ts#L114-L129
-[point-tx]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/persistence/competitions.dao.ts#L1181-L1249
-[point-sql]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/persistence/game-history.queries.ts#L151-L191
-[point-service]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competitions.service.ts#L964-L1073
-[point-route]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/http/competitions.controller.ts#L282-L300
-[dto]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/http/competition.dto.ts#L105-L140
-[history]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/game-history/spec.md#L9-L70
-[correction-projection]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/game-corrections.ts
-[correction-service]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competitions.service.ts#L1188-L1288
-[correction-sql]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/persistence/game-history.queries.ts#L211-L245
-[sse]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/competition-events.service.ts
-[web-live]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/web/src/pages/competitions/model/use-competition-live.ts
-[android-live]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/mobile/src/main/java/dev/vhonta/uchiva/mobile/ui/competitions/CompetitionScreenState.kt#L387-L440
-[iphone-live]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/iPhone/Competitions/CompetitionStore.swift#L69-L158
-[wear-bridge]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/mobile/src/main/java/dev/vhonta/uchiva/mobile/data/watch/WatchScoreboardBridge.kt
-[iphone-bridge]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/iPhone/Watch/PhoneWatchBridge.swift
-[wear-queue]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/ui/PointQueue.kt
-[wear-storage]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/data/PendingWatchCommand.kt#L32-L77
-[wear-undo]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/ui/WatchScoreboardState.kt#L840-L887
-[wear-wake]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/main/java/dev/vhonta/uchiva/wear/ui/WatchScoreboardState.kt#L244-L349
-[apple-queue]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L258-L274
-[apple-undo]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L276-L295
-[apple-wake]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L331-L385
-[apple-apply]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L618-L665
-[apple-persist]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Watch/WatchStore.swift#L850-L870
-[wrist-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-29-sync-watch-scores-while-wrist-down/design.md
-[duplicate-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/database.test.js#L1793-L1811
-[claim-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/database.test.js#L1200-L1257
-[listener-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/competition-events-postgres.test.js
-[contract-test]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/deploy/watch-scoreboard-contracts.test.js
+[infra-readme]: https://github.com/vhonta-dev/infra/blob/b089aba09cf73cedd26a6a68aff76b639e432a8b/README.md#L3-L14
+[publish-pipeline]: https://github.com/vhonta-dev/uchiva/pull/190
+[image-promotion]: https://github.com/vhonta-dev/infra/pull/56
+[argocd-source]: https://github.com/vhonta-dev/infra/blob/b089aba09cf73cedd26a6a68aff76b639e432a8b/scripts/gitops/render-application.py#L79-L98
+[two-watch-change]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-18-add-two-watch-scoring
+[app-spec-workflow]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/AGENTS.md#L7-L15
+[shared-spec-workflow]: https://github.com/vhonta-dev/specs/blob/604933ec9a330d5376c29c2037bff3b49be7b5a1/README.md#L23-L40
+[app-migration-proposal]: https://github.com/vhonta-dev/uchiva/pull/156
+[shared-onboarding]: https://github.com/vhonta-dev/specs/pull/8
 [wear-tests]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/android/wear/src/test/kotlin/dev/vhonta/uchiva/wear/ui/PointQueueTest.kt#L181-L299
-[swift-tests]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/apple/Tests/UchivaCoreTests/WatchTests.swift#L58-L126
 [wear-trial]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-13-eyes-free-wear-scoring/tasks.md#L91-L107
 [apple-trial]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-17-add-apple-apps/tasks.md#L13-L41
-[two-watch-trial]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-18-add-two-watch-scoring/tasks.md#L28-L32
 [wrist-trial]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-29-sync-watch-scores-while-wrist-down/tasks.md#L19-L22
