@@ -3,10 +3,10 @@
 
 articles:
   - id: saving-a-table-tennis-point-from-a-smartwatch
-    title: Saving a Table Tennis Point From a Smartwatch
+    title: How Uchiva Keeps Score When Two Watches Disagree
     displayDate: Draft
     pageRef: posts/saving-a-table-tennis-point-from-a-smartwatch
-    description: Inside Uchiva's watch-to-PostgreSQL scoring path, moving from Cloudflare to K3s on Google Cloud, and cross-repo specs with OpenSpec.
+    description: How Uchiva scores from paired watches, handles lost replies and competing taps, and ships changes with OpenSpec and Argo CD.
     featured: false
     personIds:
       - vitalii

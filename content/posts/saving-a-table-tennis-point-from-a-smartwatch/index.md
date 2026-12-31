@@ -1,31 +1,35 @@
 ---
-title: "Saving a Table Tennis Point From a Smartwatch"
-description: "How Uchiva saves points from two watches, handles retries and undo, and deploys to K3s on Google Cloud."
+title: "How Uchiva Keeps Score When Two Watches Disagree"
+description: "How Uchiva scores from paired watches, handles lost replies and competing taps, and ships changes with OpenSpec and Argo CD."
 draft: true
 tags: ["Uchiva", "Distributed Systems", "Engineering"]
 ---
 
-After each game of table tennis, we’d take out a phone and open an app just to record who won. Even that short pause broke the rhythm a little. Keeping score on the phone would have meant doing it after every rally.
+My wife and I used to pull out a phone after each game of table tennis and open an app to record who won. Even that small pause broke the rhythm. Keeping score on the phone would have meant reaching for it after every rally.
 
-I built [Uchiva][repo], an open-source scorekeeper that lets players record points from a watch and follow the same game on a phone or in a browser. My wife and I tested the first version with my Apple Watch and her Samsung Galaxy Watch. With the backend on Cloudflare, a tap could take up to ten seconds to register.
+I built [Uchiva][repo], an open-source scorekeeper, so we could tap a watch and get back to playing. Say you’re up 10–9, win the next rally, and tap to score. PostgreSQL saves the winning point, but the reply never makes it back. The watch has to retry a write that might already have succeeded.
 
-Now suppose the database saves the point and the watch never gets the reply. How does it retry the tap without awarding another point?
+## How a tap reaches PostgreSQL
 
-## From a wrist tap to a committed row
+The watch sends the tap to its paired phone. Apple Watch uses Watch Connectivity, and Wear OS uses the Wear OS Data Layer. The signed-in phone then calls the NestJS API over HTTP.
 
-An Apple Watch sends the tap to its paired iPhone over Watch Connectivity. A Wear OS watch uses the Wear OS Data Layer to reach its Android phone. The signed-in phone then makes an HTTP request to the NestJS API. The API saves the score and ordered game history in PostgreSQL, then sends update hints to viewers over server-sent events (SSE).
+The API is a modular monolith. Scoring, players, and sessions live in separate NestJS modules and run in the same process. PostgreSQL stores the authoritative score and game history. [NestJS app module][app-module]
 
-{{< figure class="detail-schematic" src="uchiva-runtime-schematic.svg" width="420" height="252" caption="Figure 1. End-to-end write and live-update path from paired watches through phones, NestJS, and PostgreSQL." alt="Apple Watch sends points via iPhone and Wear OS via Android. Their phones use the NestJS API, which saves the score and history to PostgreSQL. PostgreSQL notifies the API after a commit. The web dashboard receives SSE hints and reads saved snapshots over HTTP." >}}
+{{< figure class="detail-schematic" src="uchiva-runtime-schematic.svg" width="420" height="252" caption="Figure 1. The phone forwards writes to NestJS. Viewers fetch the saved score over HTTP." alt="Apple Watch sends points via iPhone and Wear OS via Android. Their phones use the NestJS API, which saves the score and history to PostgreSQL. PostgreSQL notifies the API after a commit. The web dashboard receives SSE hints and reads saved snapshots over HTTP." >}}
 
-## Showing the point before the server replies
+The live scoreboard uses publish/subscribe. PostgreSQL delivers revision notifications on commit via `LISTEN/NOTIFY`, and NestJS relays them to subscribed phones and browsers over server-sent events (SSE). The notification tells clients to fetch a fresh snapshot over HTTP. A client that misses a notification while disconnected can read the latest saved score when it reconnects. [Live updates architecture][architecture] · [Listener reconnect test][listener-test]
 
-In table tennis, a game goes to 11 and you have to win by two. At `10–9`, one more point wins it for the leader. When the leader taps, the watch queues the point, vibrates, and shows a provisional `11–9`. It waits for the server to confirm the write before celebrating the win.
+### Where it runs on Google Cloud
 
-Suppose PostgreSQL commits `11–9` but the reply gets lost on the way back through the phone. The watch still has a pending point. It needs to retry in a way that lets the API recognize the original tap.
+Terraform provisions our shared Google Cloud platform in Warsaw. The infrastructure as code lives in an open-source repo alongside the Kubernetes manifests. On the K3s cluster, Traefik routes HTTPS to the container that serves the API and React dashboard. NestJS connects directly to Cloud SQL for PostgreSQL. Schema migrations use a separate database role. [Infrastructure repo][infra-readme] · [Migration design][migration-design]
 
-{{< figure class="detail-schematic" src="uchiva-scoring-schematic.svg" width="420" height="202" caption="Figure 2. Idempotent retry with a stable actionId prevents a lost reply from double-counting the winning point." alt="At 10–9 the watch queues point A and shows a provisional 11–9. The paired phone forwards point A to NestJS, which commits the score. The reply is lost. Retrying point A with the same action ID returns the saved 11–9 with one point counted." >}}
+{{< figure class="detail-schematic" src="/images/plates/infra-schematic.svg" width="420" height="221" caption="Figure 2. Terraform provisions Google Cloud resources. Argo CD reconciles workloads on K3s." alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster. K3s pulls Uchiva's image from Artifact Registry, and the app connects to Cloud SQL for PostgreSQL." >}}
 
-The watch assigns an `actionId` when it queues the tap and resends the same payload until it gets confirmation. A request to `POST /api/competitions/:id/games/:gameId/points` looks like this:
+## Optimistic UI and idempotent writes
+
+In a game to 11, you have to win by two. When the leader taps at 10–9, the watch saves the action to a local outbox and vibrates. Its optimistic UI shows a provisional 11–9 right away. The win celebration waits for the server to confirm the point. [Game rules][rules] · [Watch scoreboard spec][watch-spec]
+
+The outbox keeps pending points for the same player and game across disconnects and restarts. If the reply goes missing, the watch can resend the queued action with its original `actionId` and payload. Here’s what the phone sends to `POST /api/competitions/:id/games/:gameId/points`.
 
 ```json
 {
@@ -36,63 +40,55 @@ The watch assigns an `actionId` when it queues the tap and resends the same payl
 }
 ```
 
-The database keys commands by game and `actionId`. If the same caller retries the action, the API returns the saved `11–9` state. The rally counts once. [Point retry handling][point-service] · [Game rules][rules] · [Watch scoreboard spec][watch-spec]
+The API uses `actionId` as an idempotency key scoped to the game. When the same caller resends the same command after a lost reply, the API returns the current saved score and leaves the history alone. In this example, the score stays 11–9. [Point retry handling][point-service]
 
-## When two watches claim the same point
+{{< figure class="detail-schematic" src="uchiva-scoring-schematic.svg" width="420" height="202" caption="Figure 3. A retry reuses the action ID, so a lost reply cannot double-count the point." alt="At 10–9 the watch queues point A and shows a provisional 11–9. The paired phone forwards point A to NestJS, which commits the score. The reply is lost. Retrying point A with the same action ID returns the saved 11–9 with one point counted." >}}
 
-Now suppose both players see `10–9` and claim the same rally. They each send a different `actionId`, with the same `expectedSequence: 20`.
+### When both watches claim the same rally
 
-The scoring transaction takes a lock for the competition. The first valid request checks `expectedSequence` and `modeVersion`, appends the point and any game-finish event, then advances the sequence. By the time the second request runs, sequence `20` is stale, so the API returns a conflict. The `modeVersion` check also catches a tap queued before someone switched between single-scorer and two-watch mode. [Scoring transaction][point-tx] · [Competing claims test][claim-test]
+In two-watch mode, both players can claim the same rally. They send different action IDs, so these are two distinct writes. Uchiva uses optimistic concurrency control here. Each watch sends the history version it last saw as `expectedSequence`. A PostgreSQL advisory lock serializes the version check and write within each competition. The first valid claim advances the sequence, and the second gets a conflict because it used the old version. A separate `modeVersion` check catches taps queued before a switch between single-scorer and two-watch modes. [Scoring transaction][point-tx] · [Competing claims test][claim-test]
 
-Undo targets a specific point ID and carries its own `actionId` and expected history version. Undoing the winning point takes the score back to `10–9` and reopens the game. The history sequence still moves forward, so clients use that number to tell which score is newer. [Correction rules][history]
+The game history is an append-only event log. Undoing the winning point adds an event that reopens the game at 10–9. Redo adds another event that restores the win. The history sequence increases in both cases, so a client can accept 10–9 as newer than 11–9. [Correction rules][history]
 
-After a commit, PostgreSQL sends a revision notification and NestJS relays an SSE hint. That hint tells phones and browsers to fetch an authorized snapshot. A viewer that misses updates can fetch the latest snapshot when it reconnects. [Live updates architecture][architecture] · [Listener reconnect test][listener-test]
+### Why I moved the backend off Cloudflare
 
-## Cutting the round trip: from Cloudflare to Google Cloud
+My wife and I tested the whole path from the start with my Apple Watch and her Samsung Galaxy Watch. An early version also let us score by voice on Wear OS. The watch sent clips through the phone to Whisper on Cloudflare Workers AI. The noise where we played made the recordings unusable for scoring, so I removed voice input. [Voice scoring design][voice-design] · [Removal PR][voice-removal]
 
-The watch could show a provisional score immediately, but confirmation still took too long on Cloudflare. A write passed through a public Worker, a NestJS container, and a private HTTP gateway to Cloudflare D1 (SQLite). A separate Durable Object relayed update hints. [Cloudflare-era architecture][old-architecture]
+Tap scoring still had a latency problem. On Cloudflare, a tap sometimes took up to ten seconds to register while the phone waited for the backend response. Writes went through a public Worker and a NestJS container, then through a private HTTP gateway to Cloudflare D1 (SQLite). A Durable Object relayed live updates. [Cloudflare-era architecture][old-architecture]
 
-I moved the backend to our shared Google Cloud setup in Warsaw. Terraform provisions it from `vhonta-dev/infra`. Traefik routes HTTPS to a container on K3s that runs both the NestJS API and the React dashboard. The API connects directly to Cloud SQL for PostgreSQL and serves the SSE stream from commit notifications. The app and the schema migration job connect with separate database roles. [Infrastructure repository][infra-readme] · [Migration design][migration-design]
+The move to Google Cloud took the Worker and HTTP gateway out of the write path. PostgreSQL commit notifications took over from the Durable Object relay. Scoring felt immediate when we played after the move.
 
-After the move, scoring felt immediate when we played. The Worker, HTTP gateway, and Durable Object relay were all out of the request and update paths.
+## How I ship a scoring change
 
-{{< figure class="detail-schematic" src="/images/plates/infra-schematic.svg" width="420" height="221" caption="Figure 3. Shared GCP platform in Warsaw: Terraform provisions infrastructure, Argo CD reconciles K3s, and NestJS talks directly to Cloud SQL." alt="Terraform provisions the shared Google Cloud platform in Warsaw. Argo CD reconciles workloads on the K3s cluster. K3s pulls Uchiva's image from Artifact Registry, and the app connects to Cloud SQL for PostgreSQL." >}}
+I use OpenSpec for spec-driven development. Before implementation, I can review what a change is supposed to do in the same Markdown files that Codex or Google Antigravity will work from. The proposal and requirements live in Git alongside the design and task checklist. [OpenSpec getting started][openspec-start] · [Supported tools][openspec-tools]
 
-### From a commit to the cluster
+App changes live in Uchiva. The Wear OS hold-to-undo gesture, for example, went through a proposal PR and a separate implementation PR. For changes that span repositories, I register a local checkout of `vhonta-dev/specs` as a shared OpenSpec store. It holds the requirements for the Google Cloud platform, Kubernetes, and GitOps. [Hold-to-undo proposal][wear-undo-proposal] · [Implementation PR][wear-undo-implementation] · [Shared store setup][shared-spec-workflow]
 
-The deployment manifests live in `infra`, so the release workflow sends that repository the exact image digest to deploy.
+{{< figure class="detail-schematic" src="uchiva-openspec-schematic.svg" width="420" height="230" caption="Figure 4. App requirements live with Uchiva. Cross-repo requirements live in the shared spec store." alt="Uchiva keeps app specs in its repository and platform specs in a shared store. An OpenSpec change folder records the proposal, spec changes, design, and tasks. A coding agent implements the change. Review and tests verify it before accepted specs are synced and the change is archived." >}}
 
-{{< figure class="detail-schematic" src="uchiva-deployment-schematic.svg" width="420" height="188" caption="Figure 4. GitHub Actions publishes immutable digests and opens an infrastructure PR for Argo CD to reconcile." alt="GitHub Actions builds and tests the image from Uchiva main and publishes it to Artifact Registry. The workflow opens an infrastructure pull request pinned to the digest. After merge, Argo CD reconciles the K3s deployment, which pulls that image." >}}
+### Getting the scoreboard in one round trip
 
-1. When a backend or web change lands on `main`, GitHub Actions runs tests, builds and smoke-tests the image, and publishes it to Artifact Registry. [Release workflow][publish-workflow]
-2. The workflow opens a PR in `infra` that records the image digest and source commit for the app and its background jobs. [Example promotion PR][image-promotion]
-3. After the PR merges, Argo CD reconciles the K3s manifests. A separate job applies schema changes. [Argo CD configuration][argocd-source] · [Migration runbook][onboarding-runbook]
+Even after the migration, the phone made two API calls for each point. It saved the point, then fetched the updated scoreboard. I proposed adding `?view=scoreboard` so the write could return the saved scoreboard in the same response. The default response stayed compatible with older clients. [Optimization proposal][watch-optimization]
 
-## Coordinating cross-repo changes with OpenSpec
+The API tests checked that the new response matched a separate scoreboard read and that stale undo requests still returned a conflict. The iPhone and Android bridges adopted the option in separate PRs. When the change was archived, the checklist still had an open cross-client check for reconnects, conflicts, and HTTP request counts. [API change][pr170] · [iPhone and Apple Watch][apple-optimization] · [Android and Wear OS][android-optimization] · [Archived checklist][optimization-checklist]
 
-I use OpenSpec to keep requirements in Git. Uchiva’s app specs live in `openspec/specs/`. The Wear OS hold-to-undo change is one example of a proposal and its follow-up implementation. For changes that span the app and infrastructure, I use a local checkout of `vhonta-dev/specs` as the shared OpenSpec store. [OpenSpec getting started][openspec-start] · [Hold-to-undo proposal][wear-undo-proposal] · [Implementation PR][wear-undo-implementation] · [Shared store setup][shared-spec-workflow]
+### From a tested image to K3s
 
-An OpenSpec change records the proposal, changes to requirements, design, and task checklist in Markdown. I’ve used both Codex and Google Antigravity with those same files. [Supported tools][openspec-tools]
+For backend and web releases, GitHub Actions runs the checks on `main`, smoke-tests the container, and publishes it to Artifact Registry. The workflow opens a PR in `infra` with the image digest and source commit. Argo CD watches that repo for GitOps deployments. Once the PR merges, it reconciles K3s with the manifests in Git. If the release needs a schema change, a separate job applies it. [Release workflow][publish-workflow] · [Example promotion PR][image-promotion] · [Argo CD configuration][argocd-source] · [Migration runbook][onboarding-runbook]
 
-{{< figure class="detail-schematic" src="uchiva-openspec-schematic.svg" width="420" height="230" caption="Figure 5. Spec-driven change lifecycle across the Uchiva repo and the shared platform store." alt="Uchiva keeps app specs in its repository and platform specs in a shared store. An OpenSpec change folder records the proposal, spec changes, design, and tasks. The coding agent implements the change. Review and tests verify it before accepted specs are synced and the change is archived." >}}
+{{< figure class="detail-schematic" src="uchiva-deployment-schematic.svg" width="420" height="188" caption="Figure 5. The infrastructure PR pins the tested image by digest. Argo CD deploys it after merge." alt="GitHub Actions builds and tests the image from Uchiva main and publishes it to Artifact Registry. The workflow opens an infrastructure pull request pinned to the digest. After merge, Argo CD reconciles the K3s deployment, which pulls that image." >}}
 
-### Removing the second HTTP call
-
-After the migration, the phone still made two requests for every point. It saved the point, then fetched the updated watch scoreboard. I proposed adding `?view=scoreboard` so updated phones could get the saved scoreboard in the write response. Older clients could keep using the default response. [Optimization proposal][watch-optimization]
-
-The API tests checked that the new response matched a separate scoreboard read and that stale undo requests still returned a conflict. The iPhone and Android bridges picked up the change in separate PRs. [API change][pr170] · [iPhone and Apple Watch][apple-optimization] · [Android and Wear OS][android-optimization]
-
-I pinned the tested image digest in `infra`. The same release also picked up a daily housekeeping CronJob from a shared platform proposal. When I archived the scoring change, its checklist still had manual checks for real devices open. [Image promotion][optimization-release] · [Platform proposal][platform-optimization] · [CronJob PR][housekeeping-job] · [Scoring checklist][optimization-checklist]
+For the scoring optimization, I pinned the tested digest in `infra`. That image also ran a daily housekeeping CronJob, which had its own proposal in the shared spec store. [Image promotion][optimization-release] · [Platform proposal][platform-optimization] · [CronJob PR][housekeeping-job]
 
 ---
 
-You can try Uchiva [on the web][uchiva-web]. It’s also [on the App Store][app-store] across Europe, the Middle East, and Central Asia. The Android and Wear OS apps are in closed testing on Google Play. Email me if you’d like to join.
+Get Uchiva for [iPhone and Apple Watch on the App Store][app-store]. The Android and Wear OS apps are in closed testing on Google Play.
 
 {{< button href="mailto:vitalii.honta@gmail.com?subject=Uchiva%20Android%20closed%20testing" label="Email me to join Android testing" >}}
 
 [repo]: https://github.com/vhonta-dev/uchiva
-[uchiva-web]: https://uchiva.vhonta.dev/about
 [app-store]: https://apps.apple.com/gb/app/uchiva/id6848638737
+[app-module]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/app.module.ts
 [architecture]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/ARCHITECTURE.md#L55-L73
 [rules]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/apps/backend/src/competitions/game-rules.ts#L9-L41
 [watch-spec]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/specs/watch-game-scoreboard/spec.md
@@ -120,4 +116,6 @@ You can try Uchiva [on the web][uchiva-web]. It’s also [on the App Store][app-
 [optimization-release]: https://github.com/vhonta-dev/infra/pull/42
 [optimization-checklist]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-29-optimize-watch-and-mobile-scoring/tasks.md
 [old-architecture]: https://github.com/vhonta-dev/uchiva/blob/6980d9ae17e4589bf79fcdaea31a83fb092c9097/ARCHITECTURE.md
+[voice-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-07-add-hands-free-wear-scoring/design.md
+[voice-removal]: https://github.com/vhonta-dev/uchiva/pull/125
 [migration-design]: https://github.com/vhonta-dev/uchiva/blob/859ac07e62d31edc3516a633197642e17d938e45/openspec/changes/archive/2026-12-23-migrate-to-gcp/design.md
