@@ -1,0 +1,5 @@
+{{- with .mark -}}
+  {{- with resources.Get . | fingerprint -}}
+    <img class="project-mark" src="{{ .RelPermalink }}" width="36" height="36" alt="">
+  {{- end -}}
+{{- end -}}

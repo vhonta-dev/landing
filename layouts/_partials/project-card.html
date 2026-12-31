@@ -49,7 +49,8 @@
     <span>·</span>
     <span>{{ $project.attribution }}</span>
   </p>
-  <h3>
+  <h3 class="project-title">
+    {{ partial "project-mark.html" $project }}
     {{- if $project.detailPath -}}
       <a href="{{ strings.TrimPrefix "/" $project.detailPath | relURL }}">{{ $project.name }}</a>
     {{- else if $project.websiteUrl -}}

@@ -1,0 +1,6 @@
+{{- $href := .Get "href" -}}
+{{- $label := .Get "label" -}}
+{{- $variant := .Get "variant" | default "primary" -}}
+{{- if and $href $label -}}
+<p><a class="button{{ if eq $variant "primary" }} button--primary{{ end }}" href="{{ $href }}">{{ $label }}</a></p>
+{{- end -}}

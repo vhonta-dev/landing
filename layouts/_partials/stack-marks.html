@@ -1,0 +1,14 @@
+{{- $sprite := resources.Get "images/technology-marks.svg" | fingerprint -}}
+<div class="stack-marks" id="{{ .id }}">
+  <p class="stack-marks__label" id="{{ .id }}-label">{{ .label }}</p>
+  <ul class="stack-marks__items" aria-labelledby="{{ .id }}-label" role="list">
+    {{- range .items }}
+    <li>
+      <svg width="24" height="24" aria-hidden="true" focusable="false">
+        <use href="{{ $sprite.RelPermalink }}#{{ .id }}"></use>
+      </svg>
+      <span>{{ .name }}</span>
+    </li>
+    {{- end }}
+  </ul>
+</div>
